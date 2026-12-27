@@ -3,6 +3,7 @@
   "version": "0.1.17",
   "description": "OpenCode plugin that runs Google's unmodified Antigravity CLI (agy) through its documented ACP interface. Gemini models only; sign-in stays in agy.",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "exports": {
     ".": "./src/index.js",
     "./model": "./src/model.js"
@@ -13,5 +14,11 @@
   "license": "MIT",
   "dependencies": {
     "@opencode/plugin": "^2.4.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.6",
+    "jscpd": "5.4.3",
+    "tsrs": "7.1.0-rc.4"
   }
 }

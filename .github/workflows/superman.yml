@@ -41,6 +41,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+      - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
       - run: exec superman gate ci --affected --receipt .superman-ci/gates.json
         if: github.event_name == 'pull_request'
@@ -85,6 +87,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+      - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
       - run: exec superman gate nightly --receipt .superman-ci/nightly.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
