@@ -17,7 +17,15 @@ export const MAX_AGE_MS = 15 * 60_000
 export const TOOL_WAIT_MS = 150_000
 // agy reports these as the turn's only text. A restart picks up an account switched since it started.
 const REFUSAL = /^\s*⚠\uFE0F?\s*(?:Individual quota reached\b|(?:You are )?not logged into Antigravity\b)/i
+const REFUSAL_OPENINGS = ["⚠ individual quota reached", "⚠ not logged into ant gravity", "⚠ you are not logged into ant gravity"]
+const couldRefuse = (text) => {
+  const normalized = text.toLowerCase().replaceAll("\uFE0F", "").trim().replace(/\s+/g, " ")
+  return REFUSAL_OPENINGS.some((opening) => opening.startsWith(normalized))
+}
 const RETRY = Symbol("retry")
+const RETRY_MODELS = Symbol("retry-models")
+const MAX_MODEL_REFRESHES = 3
+const CONTROL_TIMEOUT_MS = 30_000
 const NO_REPLY = Symbol("no-reply")
 const RESTARTED = "agy restarted to pick up the Antigravity account signed in with agy; send the message again"
 // Tool calls that arrive this close together end the same OpenCode step.
@@ -105,6 +113,7 @@ export class Sessions {
   #createAgy
   toolWaitMs = TOOL_WAIT_MS
   parkMs = IDLE_MS
+  controlTimeoutMs = CONTROL_TIMEOUT_MS
   /** @type {Sessions | undefined} */
   previous
   /** @type {((options: unknown) => void) | undefined} */
@@ -203,17 +212,40 @@ export class Sessions {
 
   // The model options agy offers the signed-in account, read from a session that never prompts a model.
   async models() {
+    for (let attempt = 0; attempt < MAX_MODEL_REFRESHES; attempt++) {
+      const options = await this.#probeModels()
+      if (options !== RETRY_MODELS) return options
+    }
+    throw new Error("Antigravity sign-in state keeps changing; sign in again with agy")
+  }
+
+  async #probeModels() {
     clearTimeout(this.#idle)
     const probe = {}
     try {
       await this.#acquire(probe)
-      const session = await probe.agy.request("session/new", { cwd: os.homedir(), mcpServers: [] })
-      await probe.agy.request("session/close", { sessionId: session.sessionId }).catch(() => {})
-      if (probe.agy !== this.agy || probe.agy.outdated) return this.models()
+      const session = await this.#controlRequest(probe.agy, "session/new", { cwd: os.homedir(), mcpServers: [] })
+      await this.#controlRequest(probe.agy, "session/close", { sessionId: session.sessionId }).catch(() => {})
+      if (probe.agy !== this.agy || probe.agy.outdated) return RETRY_MODELS
       return session.configOptions
     } finally {
       this.#release(probe)
       this.#armIdle()
+    }
+  }
+
+  async #controlRequest(agy, method, params) {
+    let timer
+    try {
+      return await Promise.race([
+        agy.request(method, params),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`agy did not answer ${method} within ${this.controlTimeoutMs} ms`)), this.controlTimeoutMs)
+          timer.unref?.()
+        }),
+      ])
+    } finally {
+      clearTimeout(timer)
     }
   }
 
@@ -396,7 +428,7 @@ export class Sessions {
     const agyID = entry.state?.agyID
     if (agyID && entry.live) {
       entry.agy.listeners.delete(agyID)
-      await entry.agy.request("session/close", { sessionId: agyID }).catch(() => {})
+      await this.#controlRequest(entry.agy, "session/close", { sessionId: agyID }).catch(() => {})
     }
     entry.live = false
     entry.state = undefined
@@ -442,12 +474,12 @@ export class Sessions {
       }
       const resumed =
         entry.state &&
-        (await entry.agy.request("session/resume", { ...params, sessionId: entry.state.agyID }).then(
+        (await this.#controlRequest(entry.agy, "session/resume", { ...params, sessionId: entry.state.agyID }).then(
           () => true,
           () => false,
         ))
       if (!resumed) {
-        const session = await entry.agy.request("session/new", params)
+        const session = await this.#controlRequest(entry.agy, "session/new", params)
         entry.state = { agyID: session.sessionId, seen: 0, hash: "" }
         created = true
         if (entry.agy === this.agy) Promise.resolve(this.onModels?.(session.configOptions)).catch(() => {})
@@ -464,7 +496,7 @@ export class Sessions {
 
   async #configure(entry, configId, value) {
     if (entry.config[configId] === value) return
-    await entry.agy.request("session/set_config_option", { sessionId: entry.state.agyID, configId, value })
+    await this.#controlRequest(entry.agy, "session/set_config_option", { sessionId: entry.state.agyID, configId, value })
     entry.config[configId] = value
   }
 
@@ -519,6 +551,7 @@ export class Sessions {
     const stream = output(request.emit)
     let called = false
     let refusal
+    let pending = ""
     const account = () =>
       entry.agy.account
         ? "\n\n(To switch accounts, sign in with another account in Antigravity CLI.)"
@@ -527,8 +560,16 @@ export class Sessions {
       const event = await turn.next(called ? QUIET_MS : undefined, request.signal)
       const text = event?.kind === "update" && event.update.sessionUpdate === "agent_message_chunk" &&
         event.update.content?.type === "text" ? event.update.content.text : undefined
-      if (text !== undefined && !stream.started && refusal === undefined && REFUSAL.test(text)) {
-        refusal = text
+      if (text !== undefined && !stream.started && refusal === undefined) {
+        pending += text
+        if (REFUSAL.test(pending)) {
+          refusal = pending
+          pending = ""
+          continue
+        }
+        if (couldRefuse(pending)) continue
+        stream.text(pending)
+        pending = ""
         continue
       }
       if (refusal !== undefined && event?.kind !== "end") {
@@ -657,7 +698,7 @@ export class Sessions {
     entry.config = {}
     if (!agyID) return
     entry.agy.listeners.delete(agyID)
-    entry.closing = entry.agy.request("session/close", { sessionId: agyID }).catch(() => {})
+    entry.closing = this.#controlRequest(entry.agy, "session/close", { sessionId: agyID }).catch(() => {})
     await entry.closing
   }
 

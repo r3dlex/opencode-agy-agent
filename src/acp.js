@@ -66,8 +66,12 @@ export async function signIn(agy = new Agy(), dir = LOG_DIR, signal = AbortSigna
     if (!hello.authMethods?.some(({ id }) => id === "oauth-personal")) {
       throw new Error("This Antigravity CLI does not offer Google browser sign-in over ACP.")
     }
+    const started = Date.now()
     await agy.request("authenticate", { methodId: "oauth-personal" })
     signal.throwIfAborted()
+    if (!signedInSince(started, dir)) {
+      throw new Error("Antigravity sign-in did not complete; finish Google sign-in in the browser and try again")
+    }
     fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(path.join(dir, LOGIN_MARKER), "")
     return LOGIN_MARKER
