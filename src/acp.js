@@ -227,9 +227,12 @@ export class Agy {
     if (message.method === "session/request_permission") {
       const kind = listener?.permission(message.params) ?? "reject_once"
       const options = message.params.options ?? []
-      const option = options.find((item) => item.kind === kind) ??
-        options.find((item) => item.kind?.startsWith(kind.split("_")[0])) ?? options[0]
-      this.#respond(message.id, { outcome: { outcome: "selected", optionId: option?.optionId } })
+      const option = options.find((item) => item.kind === kind)
+      if (!option) {
+        this.#respond(message.id, { outcome: { outcome: "cancelled" } })
+        return
+      }
+      this.#respond(message.id, { outcome: { outcome: "selected", optionId: option.optionId } })
       return
     }
     this.#child?.stdin.write(
