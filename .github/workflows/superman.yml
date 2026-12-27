@@ -41,6 +41,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: |
+          npm install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
+          echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
+        if: matrix.platform == 'linux-arm64'
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
@@ -87,6 +91,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: |
+          npm install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
+          echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
+        if: matrix.platform == 'linux-arm64'
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
