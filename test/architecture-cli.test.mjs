@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
@@ -13,9 +14,18 @@ function nativeBinary() {
   return binary
 }
 
-function check(binary) {
+function isolatedRoot(t) {
+  const dir = mkdtempSync(join(tmpdir(), "archgate-cli-"))
+  for (const entry of [".archgate", "src", "package.json"]) {
+    cpSync(join(root, entry), join(dir, entry), { recursive: true })
+  }
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  return dir
+}
+
+function check(binary, cwd) {
   const result = spawnSync(binary, ["check", "--strict", "--adr", "GEN-003"], {
-    cwd: root,
+    cwd,
     encoding: "utf8",
     env: { ...process.env, ARCHGATE_BIN: binary, ARCHGATE_TELEMETRY: "0" },
   })
@@ -27,18 +37,17 @@ function report(result) {
   return JSON.parse(result.stdout)
 }
 
-function probe(t, name, source) {
-  const path = join(root, "src", name)
-  writeFileSync(path, source)
-  t.after(() => rmSync(path, { force: true }))
+function probe(dir, name, source) {
+  writeFileSync(join(dir, "src", name), source)
 }
 
 test("GEN-003 CLI rejects a spawn outside the runtime adapters", (t) => {
   const binary = nativeBinary()
-  probe(t, "archgate-cli-red-probe.js", `import { spawn } from "node:child_process"
+  const dir = isolatedRoot(t)
+  probe(dir, "archgate-cli-red-probe.js", `import { spawn } from "node:child_process"
 spawn("true", [])
 `)
-  const result = check(binary)
+  const result = check(binary, dir)
   assert.equal(result.status, 1, result.stderr)
   const output = report(result)
   assert.equal(output.pass, false)
@@ -49,9 +58,10 @@ spawn("true", [])
 
 test("GEN-003 CLI evaluates all three rules for a compliant in-scope change", (t) => {
   const binary = nativeBinary()
-  probe(t, "archgate-cli-green-probe.js", `export const ARCHGATE_CLI_GREEN_PROBE = 1
+  const dir = isolatedRoot(t)
+  probe(dir, "archgate-cli-green-probe.js", `export const ARCHGATE_CLI_GREEN_PROBE = 1
 `)
-  const result = check(binary)
+  const result = check(binary, dir)
   assert.equal(result.status, 0, result.stderr)
   const output = report(result)
   assert.equal(output.pass, true)
