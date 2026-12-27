@@ -204,6 +204,16 @@
     "knip": {
       "enabled": false
     },
+    "mutation": {
+      "enabled": true,
+      "engines": [
+        {
+          "language": "ts",
+          "status": "n/a",
+          "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+        }
+      ]
+    },
     "jscpd": {
       "enabled": true,
       "minTokens": 50

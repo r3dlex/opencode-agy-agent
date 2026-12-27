@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "declarations": [
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G5",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G5",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-ticket PR kind (spec/chore); no ticket traceability applies"
+    },
+    {
+      "gate": "G9",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "non-code PR kind (spec/chore or knowledge-only ticket); no code replay applies"
+    },
+    {
+      "gate": "G12",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G4",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G5",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "the default duplication corpus src/**/*.ts matches no files in this JavaScript repository; jscpd runs at pre-commit on staged sources and the recorded ticket 11 verification shows zero clones at 50 tokens across src, test and test-support"
+    },
+    {
+      "gate": "G8",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G9",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge run on main"
+    },
+    {
+      "gate": "G12",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "unarmed",
+      "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    }
+  ]
+}
