@@ -39,6 +39,24 @@ export function signedInSince(time, dir = LOG_DIR) {
   }
 }
 
+/**
+ * @typedef {object} AgyListener
+ * @property {(update: any) => void} update
+ * @property {(params: any) => string} permission
+ * @property {(error: any) => void} exit
+ */
+/**
+ * @typedef {object} AgyProcess
+ * @property {() => Promise<any>} start
+ * @property {(method: string, params: any) => Promise<any>} request
+ * @property {(method: string, params: any) => void} notify
+ * @property {(reason?: string) => void} stop
+ * @property {Map<string, AgyListener>} listeners
+ * @property {boolean} outdated
+ * @property {number} age
+ * @property {string} [account]
+ */
+/** @param {Pick<AgyProcess, "start" | "stop" | "request">} agy */
 export async function signIn(agy = new Agy(), dir = LOG_DIR, signal = AbortSignal.timeout(5 * 60_000)) {
   const abort = () => agy.stop("Antigravity sign-in timed out. Try connecting again.")
   signal.throwIfAborted()
@@ -175,8 +193,9 @@ export class Agy {
 
   #read(chunk) {
     this.#buffer += chunk
-    let end
-    while ((end = this.#buffer.indexOf("\n")) >= 0) {
+    while (true) {
+      const end = this.#buffer.indexOf("\n")
+      if (end < 0) break
       const line = this.#buffer.slice(0, end).trim()
       this.#buffer = this.#buffer.slice(end + 1)
       if (!line) continue

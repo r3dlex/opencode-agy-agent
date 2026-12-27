@@ -33,8 +33,9 @@ function forward(line) {
 process.stdin.setEncoding("utf8")
 process.stdin.on("data", (chunk) => {
   buffer += chunk
-  let end
-  while ((end = buffer.indexOf("\n")) >= 0) {
+  while (true) {
+    const end = buffer.indexOf("\n")
+    if (end < 0) break
     const line = buffer.slice(0, end).trim()
     buffer = buffer.slice(end + 1)
     if (line) forward(line)

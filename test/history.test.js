@@ -1,13 +1,9 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import * as History from "../src/history.js"
+import { toolResult, user } from "../test-support/message-fixtures.js"
 
-const user = (text) => ({ role: "user", content: [{ type: "text", text }] })
 const assistant = (text) => ({ role: "assistant", content: [{ type: "text", text }] })
-const toolResult = (id, name, value) => ({
-  role: "tool",
-  content: [{ type: "tool-result", toolCallId: id, toolName: name, output: { type: "text", value } }],
-})
 const totalBytes = (blocks) =>
   blocks
     .filter((b) => b.type === "text")

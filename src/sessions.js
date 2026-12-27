@@ -64,6 +64,12 @@ const isOwnTool = (update, entry) => {
 class Turn {
   events = []
   #wake
+  /** @type {Promise<void>} */
+  finished
+  /** @type {boolean} */
+  done
+  /** @type {string | undefined} */
+  stopReason
 
   push(event) {
     this.events.push(event)
@@ -93,6 +99,12 @@ export class Sessions {
   #createAgy
   toolWaitMs = TOOL_WAIT_MS
   parkMs = IDLE_MS
+  /** @type {Sessions | undefined} */
+  previous
+  /** @type {((options: unknown) => void) | undefined} */
+  onModels
+  /** @type {Promise<void>} */
+  listening
   #entries = new Map()
   #busy = new Set()
   #idle
@@ -100,7 +112,7 @@ export class Sessions {
   #server
   #port
 
-  constructor(storage, createAgy = () => new Agy()) {
+  constructor(storage, createAgy = /** @type {() => import("./acp.js").AgyProcess} */ (() => new Agy())) {
     this.storage = storage
     this.#createAgy = createAgy
     this.agy = createAgy()

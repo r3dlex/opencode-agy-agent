@@ -1,6 +1,8 @@
 // AI SDK provider factory. OpenCode imports this file by URL (the provider's package is `aisdk:file://…/model.js`)
 // and calls the first `create…` export; the running plugin shares its sessions through `globalThis`.
-export const PROVIDER_ID = "agy-agent"
+import { Provider } from "@opencode/plugin"
+
+export const PROVIDER_ID = Provider.ID.make("agy-agent")
 export const RUNTIME = Symbol.for("opencode-agy-agent.sessions")
 export const KIND_HEADER = "x-agy-agent-kind"
 export const SESSION_HEADER = "x-agy-agent-session"

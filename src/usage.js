@@ -63,6 +63,8 @@ export const USAGE_RPC = {
   events: {},
 }
 
+/** @typedef {{ configured?: boolean, ok?: boolean, groups?: unknown[] }} UsageFetchResult */
+
 export class Usage {
   #fetch
   #now
@@ -70,6 +72,7 @@ export class Usage {
   #pending
   #started
 
+  /** @param {{ fetch?: () => UsageFetchResult | Promise<UsageFetchResult>, now?: () => number }} [options] */
   constructor({ fetch = fetchAgyUsage, now = Date.now } = {}) {
     this.#fetch = fetch
     this.#now = now
@@ -80,6 +83,7 @@ export class Usage {
     this.#pending = undefined
   }
 
+  /** @param {{ modelId?: string, catalog?: { id?: string, name?: string }[], signal?: AbortSignal }} [options] */
   async read({ modelId, catalog = [], signal } = {}) {
     throwIfAborted(signal)
     const snapshot = await this.#snapshot(signal)

@@ -2,12 +2,8 @@ import assert from "node:assert/strict"
 import http from "node:http"
 import test from "node:test"
 import { Sessions, serverName, toolName, toolPrefix } from "../src/sessions.js"
-
-const user = (text) => ({ role: "user", content: [{ type: "text", text }] })
-const toolResult = (id, name, value) => ({
-  role: "tool",
-  content: [{ type: "tool-result", toolCallId: id, toolName: name, output: { type: "text", value } }],
-})
+import { toolResult, user } from "../test-support/message-fixtures.js"
+import { memoryStorage } from "../test-support/storage-fixtures.js"
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function postJson(url, body) {
@@ -94,14 +90,35 @@ class FakeToolAgy {
   }
 }
 
-function memoryStorage() {
-  const map = new Map()
-  return {
-    map,
-    get: async (k) => map.get(k),
-    set: async (k, v) => map.set(k, v),
-    remove: async (k) => map.delete(k),
-  }
+function injectedAgy(t, handler) {
+  const agy = new FakeToolAgy()
+  const sessions = new Sessions(memoryStorage(), () => agy)
+  t.after(() => sessions.close())
+  agy.handler = handler
+  return { agy, sessions }
+}
+
+function assignedAgy(t, toolWaitMs) {
+  const sessions = new Sessions(memoryStorage())
+  sessions.toolWaitMs = toolWaitMs
+  const agy = new FakeToolAgy()
+  sessions.agy = agy
+  t.after(() => sessions.close())
+  return { agy, sessions }
+}
+
+function assertSingleResume(agy) {
+  assert.deepEqual(agy.closed, [])
+  assert.equal(agy.prompts.length, 2)
+  assert.equal(agy.prompts[1].sessionId, "agy-1")
+}
+
+function upgradePair(storage) {
+  const firstAgy = new FakeToolAgy()
+  const secondAgy = new FakeToolAgy()
+  const first = new Sessions(storage, () => firstAgy)
+  const second = new Sessions(storage, () => secondAgy)
+  return { firstAgy, secondAgy, first, second }
 }
 
 async function runStep(sessions, sessionID, prompt) {
@@ -150,13 +167,10 @@ for (const reason of ["quota", "sign-in"]) {
 }
 
 test("quota recovery resumes the accepted conversation instead of rebuilding a truncated prompt", async (t) => {
-  const agy = new FakeToolAgy()
-  const sessions = new Sessions(memoryStorage(), () => agy)
-  t.after(() => sessions.close())
-  agy.handler = (ctx, index) => {
+  const { agy, sessions } = injectedAgy(t, (ctx, index) => {
     ctx.emitText(index === 2 ? "⚠ Individual quota reached." : "ok")
     ctx.finish({ stopReason: "end_turn" })
-  }
+  })
   const prompt = [user("keep these instructions")]
   await runStep(sessions, "a", prompt)
   await runStep(sessions, "a", [...prompt, { role: "assistant", content: [{ type: "text", text: "x".repeat(200000) }] }, user("continue")])
@@ -165,13 +179,10 @@ test("quota recovery resumes the accepted conversation instead of rebuilding a t
 })
 
 test("a second quota refusal leaves the original request available for retry", async (t) => {
-  const agy = new FakeToolAgy()
-  const sessions = new Sessions(memoryStorage(), () => agy)
-  t.after(() => sessions.close())
-  agy.handler = (ctx, index) => {
+  const { agy, sessions } = injectedAgy(t, (ctx, index) => {
     ctx.emitText(index <= 2 ? "⚠ Individual quota reached." : "ok")
     ctx.finish({ stopReason: "end_turn" })
-  }
+  })
   await runStep(sessions, "a", [user("original")])
   await runStep(sessions, "a", [user("original")])
   assert.deepEqual(agy.prompts.map((p) => p.text), ["original", "original", "original"])
@@ -194,10 +205,7 @@ test("a cancelled prompt is not sent again alongside a later instruction", async
 })
 
 test("a failed submission does not consume the next user message or retry a project quota error", async (t) => {
-  const agy = new FakeToolAgy()
-  const sessions = new Sessions(memoryStorage(), () => agy)
-  t.after(() => sessions.close())
-  agy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
+  const { agy, sessions } = injectedAgy(t, (ctx) => ctx.finish({ stopReason: "end_turn" }))
   await runStep(sessions, "a", [user("first")])
   const original = agy.request.bind(agy)
   agy.request = async (method, params) => {
@@ -213,16 +221,12 @@ test("a failed submission does not consume the next user message or retry a proj
 })
 
 test("changed instructions and directory replace the ACP conversation with history", async (t) => {
-  const agy = new FakeToolAgy()
-  const sessions = new Sessions(memoryStorage(), () => agy)
-  t.after(() => sessions.close())
-  agy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
+  const { agy, sessions } = injectedAgy(t, (ctx) => ctx.finish({ stopReason: "end_turn" }))
   const prompt = [user("first")]
   await runStep(sessions, "a", prompt)
-  prompt.unshift({ role: "system", content: "New instructions" })
-  prompt.push(user("second"))
-  await runStep(sessions, "a", prompt)
-  await sessions.run({ sessionID: "a", prompt, directory: "/new", model: "gemini-4-neon", tools: [], emit() {} })
+  const changed = [{ role: "system", content: "New instructions" }, ...prompt, user("second")]
+  await runStep(sessions, "a", changed)
+  await sessions.run({ sessionID: "a", prompt: changed, directory: "/new", model: "gemini-4-neon", tools: [], emit() {} })
   assert.deepEqual(agy.closed, ["agy-1", "agy-2"])
   assert.match(agy.prompts.at(-1).text, /first.*second/s)
 })
@@ -294,12 +298,7 @@ test("closes an idle session's agy conversation and resumes it on the next step"
   assert.equal(agy.prompts.at(-1).sessionId, "agy-1")
 })
 test("pauses a waiting question turn before agy's MCP timeout and resumes the same agy session with the answer", async (t) => {
-  const storage = memoryStorage()
-  const sessions = new Sessions(storage)
-  sessions.toolWaitMs = 40
-  const agy = new FakeToolAgy()
-  sessions.agy = agy
-  t.after(() => sessions.close())
+  const { agy, sessions } = assignedAgy(t, 40)
 
   let bridgeReply
   agy.handler = async (ctx, turnIndex) => {
@@ -330,20 +329,12 @@ test("pauses a waiting question turn before agy's MCP timeout and resumes the sa
   const step2 = await runStep(sessions, "ses_q1", prompt2)
   const text = step2.filter((p) => p.type === "text-delta").map((p) => p.delta).join("")
   assert.equal(text, "Got your choice: Option B")
-  // Same agy conversation was kept (never closed or recreated) and received the user's answer.
-  assert.deepEqual(agy.closed, [])
-  assert.equal(agy.prompts.length, 2)
-  assert.equal(agy.prompts[1].sessionId, "agy-1")
+  assertSingleResume(agy)
   assert.match(agy.prompts[1].text, /Option B/)
 })
 
 test("never replays a stale agy timeout message when agy ended while a tool was still waiting", async (t) => {
-  const storage = memoryStorage()
-  const sessions = new Sessions(storage)
-  sessions.toolWaitMs = 0 // Simulate agy timing out on its own before the proactive pause.
-  const agy = new FakeToolAgy()
-  sessions.agy = agy
-  t.after(() => sessions.close())
+  const { agy, sessions } = assignedAgy(t, 0)
 
   agy.handler = async (ctx, turnIndex) => {
     if (turnIndex === 1) {
@@ -383,15 +374,14 @@ test("never replays a stale agy timeout message when agy ended while a tool was 
 
 test("a legacy turn finishes its own pending question across a hot upgrade", async (t) => {
   const storage = memoryStorage()
-  const first = new Sessions(storage, () => new FakeToolAgy())
-  const second = new Sessions(storage, () => new FakeToolAgy())
+  const { firstAgy, secondAgy, first, second } = upgradePair(storage)
   first.hasTurn = undefined
   second.previous = first
   t.after(() => {
     first.close()
     second.close()
   })
-  first.agy.handler = async (ctx) => {
+  firstAgy.handler = async (ctx) => {
     const reply = await ctx.callTool(1, "question", {})
     ctx.emitText(JSON.parse(reply.body).result.content[0].text)
     ctx.finish({ stopReason: "end_turn" })
@@ -401,35 +391,34 @@ test("a legacy turn finishes its own pending question across a hot upgrade", asy
   const messages = [user("ask"), toolResult(call.toolCallId, "question", "yes")]
   const result = await runStep(second, "q", messages)
   assert.ok(result.some((p) => p.delta === "yes"))
-  assert.deepEqual(first.agy.cancels, [])
-  second.agy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
+  assert.deepEqual(firstAgy.cancels, [])
+  secondAgy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
   await runStep(second, "q", [...messages, user("next")])
-  assert.equal(second.agy.prompts[0].text, "next")
+  assert.equal(secondAgy.prompts[0].text, "next")
 })
 
 test("a hot upgrade releases the old MCP call before resuming the pending answer", async (t) => {
   const storage = memoryStorage()
-  const first = new Sessions(storage, () => new FakeToolAgy())
-  const second = new Sessions(storage, () => new FakeToolAgy())
+  const { firstAgy, secondAgy, first, second } = upgradePair(storage)
   second.previous = first
   t.after(() => {
     first.close()
     second.close()
   })
   let reply
-  first.agy.handler = (ctx) => { reply = ctx.callTool(1, "question", {}) }
+  firstAgy.handler = (ctx) => { reply = ctx.callTool(1, "question", {}) }
   const parts = await runStep(first, "q", [user("ask")])
   const call = parts.find((p) => p.type === "tool-call")
   // v0.1.16 did not persist a context fingerprint.
   delete storage.map.get("session/q").context
   const idle = t.mock.method(first, "idle")
-  second.agy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
+  secondAgy.handler = (ctx) => ctx.finish({ stopReason: "end_turn" })
   await runStep(second, "q", [user("ask"), toolResult(call.toolCallId, "question", "yes")])
-  assert.deepEqual(second.agy.resumes, ["agy-1"])
+  assert.deepEqual(secondAgy.resumes, ["agy-1"])
   assert.ok(storage.map.get("session/q").context)
-  assert.deepEqual(first.agy.cancels, ["agy-1"])
+  assert.deepEqual(firstAgy.cancels, ["agy-1"])
   assert.equal((await reply).status, 204)
-  assert.match(second.agy.prompts[0].text, /yes/)
+  assert.match(secondAgy.prompts[0].text, /yes/)
   await runStep(second, "unrelated", [user("new work")])
   assert.equal(idle.mock.callCount(), 1)
 })
@@ -473,12 +462,7 @@ test("delivers a pending question answer after a plugin/OpenCode restart via ses
 })
 
 test("delivers a mid-turn user message with images instead of swallowing it during tool continuation", async (t) => {
-  const storage = memoryStorage()
-  const sessions = new Sessions(storage)
-  sessions.toolWaitMs = 0
-  const agy = new FakeToolAgy()
-  sessions.agy = agy
-  t.after(() => sessions.close())
+  const { agy, sessions } = assignedAgy(t, 0)
 
   let bridgeReply
   agy.handler = async (ctx, turnIndex) => {
@@ -517,9 +501,7 @@ test("delivers a mid-turn user message with images instead of swallowing it duri
   const reply = await bridgeReply
   assert.equal(reply.status, 204)
   assert.deepEqual(agy.cancels, ["agy-1"])
-  assert.deepEqual(agy.closed, [])
-  assert.equal(agy.prompts.length, 2)
-  assert.equal(agy.prompts[1].sessionId, "agy-1")
+  assertSingleResume(agy)
   assert.match(agy.prompts[1].text, /Tool output ok/)
   assert.match(agy.prompts[1].text, /Fix the New Tab UI/)
   const imageBlock = agy.prompts[1].blocks.find((b) => b.type === "image")
@@ -527,12 +509,7 @@ test("delivers a mid-turn user message with images instead of swallowing it duri
 })
 
 test("still continues the active MCP turn when only tool media follows a tool result", async (t) => {
-  const storage = memoryStorage()
-  const sessions = new Sessions(storage)
-  sessions.toolWaitMs = 0
-  const agy = new FakeToolAgy()
-  sessions.agy = agy
-  t.after(() => sessions.close())
+  const { agy, sessions } = assignedAgy(t, 0)
 
   let mcpResponse
   agy.handler = async (ctx) => {
