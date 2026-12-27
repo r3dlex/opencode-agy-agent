@@ -112,6 +112,7 @@ export class Sessions {
   listening
   #entries = new Map()
   #busy = new Set()
+  #locks = new Map()
   #idle
   #token = randomUUID()
   #server
@@ -146,8 +147,25 @@ export class Sessions {
 
   // One model step for an OpenCode session. `request.emit` receives AI SDK stream parts and ends with a finish part.
   async run(request) {
-    const entry = request.sessionID ? await this.#entry(request) : this.#sideEntry(request)
-    if (entry.legacy) return entry.legacy.run(request)
+    if (!request.sessionID) return this.#runEntry(this.#sideEntry(request), request)
+    const prior = this.#locks.get(request.sessionID) ?? Promise.resolve()
+    let release
+    const lock = new Promise((resolve) => {
+      release = resolve
+    })
+    this.#locks.set(request.sessionID, lock)
+    await prior
+    try {
+      const entry = await this.#entry(request)
+      if (entry.legacy) return entry.legacy.run(request)
+      return await this.#runEntry(entry, request)
+    } finally {
+      release()
+      if (this.#locks.get(request.sessionID) === lock) this.#locks.delete(request.sessionID)
+    }
+  }
+
+  async #runEntry(entry, request) {
     clearTimeout(this.#idle)
     entry.tools = request.tools
     const messages = History.conversation(request.prompt)
