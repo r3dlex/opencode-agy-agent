@@ -69,6 +69,7 @@ const isOwnTool = (update, entry) => {
 class Turn {
   events = []
   #wake
+  accepting = false
   /** @type {Promise<void>} */
   finished
   /** @type {boolean} */
@@ -137,8 +138,7 @@ export class Sessions {
     for (const entry of this.#entries.values()) {
       clearTimeout(entry.waiting)
       clearTimeout(entry.parking)
-      for (const resolve of entry.calls.values()) resolve(NO_REPLY)
-      entry.calls.clear()
+      for (const resolve of this.#takeCalls(entry)) resolve(NO_REPLY)
     }
     for (const agy of new Set([this.agy, ...[...this.#busy].map((entry) => entry.agy)])) agy.stop()
     this.#server.close()
@@ -291,7 +291,9 @@ export class Sessions {
         server: serverName(request.sessionID),
         prefix: toolPrefix(request.sessionID),
         calls: new Map(),
+        inflight: new Map(),
         ownCalls: new Set(),
+        bridgeNonce: randomUUID(),
         state,
       }
       this.#entries.set(request.sessionID, entry)
@@ -301,7 +303,7 @@ export class Sessions {
   }
 
   #sideEntry(request) {
-    return { id: `side-${randomUUID()}`, side: true, calls: new Map(), directory: request.directory ?? os.homedir() }
+    return { id: `side-${randomUUID()}`, side: true, calls: new Map(), inflight: new Map(), bridgeNonce: randomUUID(), directory: request.directory ?? os.homedir() }
   }
 
   async #load(sessionID) {
@@ -351,12 +353,18 @@ export class Sessions {
 
   // Cancels agy's active turn before releasing parked MCP calls with 204 so agy never sees a synthetic tool error.
   // Returns true when no turn was active or agy stopped cleanly with `cancelled`.
+  #takeCalls(entry) {
+    const resolves = [...entry.calls.values(), ...[...entry.inflight.values()].map((pending) => pending.resolve)]
+    entry.calls.clear()
+    entry.inflight.clear()
+    return resolves
+  }
+
   async #cancel(entry) {
     clearTimeout(entry.waiting)
     const turn = entry.turn
     entry.turn = undefined
-    const calls = [...entry.calls.values()]
-    entry.calls.clear()
+    const calls = this.#takeCalls(entry)
     const alreadyDone = Boolean(turn?.done)
     if (turn && !alreadyDone && entry.live && entry.state?.agyID) {
       entry.agy.notify("session/cancel", { sessionId: entry.state.agyID })
@@ -426,6 +434,7 @@ export class Sessions {
     await this.listening
     let created = false
     if (!entry.live) {
+      entry.bridgeNonce = randomUUID()
       const params = {
         cwd: entry.directory,
         mcpServers: entry.side ? [] : [this.#mcpServer(entry)],
@@ -482,14 +491,13 @@ export class Sessions {
         clearTimeout(entry.waiting)
         entry.live = false
         entry.turn?.push({ kind: "fail", error })
-        for (const resolve of entry.calls.values()) resolve(CANCELLED)
-        entry.calls.clear()
+        for (const resolve of this.#takeCalls(entry)) resolve(CANCELLED)
       },
     })
   }
 
   #mcpServer(entry) {
-    const env = [{ name: "AGY_BRIDGE_URL", value: `http://127.0.0.1:${this.#port}/${this.#token}/${encodeURIComponent(entry.id)}` }]
+    const env = [{ name: "AGY_BRIDGE_URL", value: `http://127.0.0.1:${this.#port}/${this.#token}/${entry.bridgeNonce}/${encodeURIComponent(entry.id)}` }]
     // A compiled Bun binary such as opencode.exe runs scripts as `bun` with this variable.
     if (process.versions.bun) env.push({ name: "BUN_BE_BUN", value: "1" })
     return { name: entry.server, command: process.execPath, args: [BRIDGE], env }
@@ -497,6 +505,16 @@ export class Sessions {
 
   // RETRY, without emitting anything, when `retry` allows it and agy refused the whole turn for its account.
   async #step(entry, request, messages, retry = false) {
+    const turn = entry.turn
+    turn.accepting = true
+    try {
+      return await this.#stepLoop(entry, request, messages, retry)
+    } finally {
+      turn.accepting = false
+    }
+  }
+
+  async #stepLoop(entry, request, messages, retry = false) {
     const turn = entry.turn
     const stream = output(request.emit)
     let called = false
@@ -532,6 +550,7 @@ export class Sessions {
       }
       if (event.kind === "fail") {
         entry.turn = undefined
+        for (const resolve of this.#takeCalls(entry)) resolve(CANCELLED)
         const message = event.error?.message ?? ""
         if (stream.started || !(REFUSAL.test(message) || REFUSAL.test(`⚠ ${message}`))) throw event.error
         if (retry) return RETRY
@@ -539,6 +558,7 @@ export class Sessions {
       }
       if (event.kind === "end") {
         entry.turn = undefined
+        for (const resolve of this.#takeCalls(entry)) resolve(CANCELLED)
         if (refusal !== undefined) {
           if (retry) return RETRY
           stream.text(refusal + account())
@@ -551,8 +571,11 @@ export class Sessions {
         return
       }
       if (event.kind === "call") {
+        const pending = entry.inflight.get(event.id)
+        if (event.turn !== turn || !pending) continue
+        entry.inflight.delete(event.id)
+        entry.calls.set(event.id, pending.resolve)
         called = true
-        entry.calls.set(event.id, event.resolve)
         stream.call(event)
         continue
       }
@@ -567,9 +590,9 @@ export class Sessions {
   }
 
   async #http(request, response) {
-    const [, token, sessionID] = (request.url ?? "").split("/")
+    const [, token, nonce, sessionID] = (request.url ?? "").split("/")
     const entry = this.#entries.get(decodeURIComponent(sessionID ?? ""))
-    if (token !== this.#token || request.method !== "POST") return response.writeHead(404).end()
+    if (token !== this.#token || nonce !== entry?.bridgeNonce || request.method !== "POST") return response.writeHead(404).end()
     let body = ""
     for await (const chunk of request) body += chunk
     let message
@@ -605,10 +628,13 @@ export class Sessions {
       case "tools/call": {
         const tool = tools.find((item) => toolName(item.name, entry?.prefix) === message.params?.name)
         if (!tool) return { content: [{ type: "text", text: "This tool is no longer available." }], isError: true }
-        if (!entry?.turn) return CANCELLED
-        return new Promise((resolve) =>
-          entry.turn.push({ kind: "call", id: `agy-${randomUUID()}`, name: tool.name, input: message.params.arguments ?? {}, resolve }),
-        )
+        const turn = entry?.turn
+        if (!entry || !turn || turn.done || !turn.accepting) return CANCELLED
+        const id = `agy-${randomUUID()}`
+        return new Promise((resolve) => {
+          entry.inflight.set(id, { resolve, turn })
+          turn.push({ kind: "call", id, name: tool.name, input: message.params.arguments ?? {}, turn })
+        })
       }
       default:
         return {}

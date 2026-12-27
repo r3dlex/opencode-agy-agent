@@ -691,3 +691,89 @@ test("a tool result handed over during the quiet window keeps a single turn cons
   assert.equal(text2, "Option B")
   assert.deepEqual(agy.cancels, [])
 })
+
+async function pendingCallRun(t, sessionID) {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  let bridgeUrl
+  agy.handler = async (ctx, index) => {
+    if (index === 1) {
+      bridgeUrl = ctx.bridgeUrl
+      ctx.callTool(1, "question", { q: "first" }).catch(() => {})
+      return
+    }
+    ctx.emitText("unexpected")
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  const parts1 = []
+  const run1 = sessions.run({
+    sessionID,
+    directory: "/repo",
+    model: "gemini-4-neon",
+    prompt: [user("go")],
+    tools: [{ name: "question", description: "Ask", inputSchema: { type: "object", properties: {} } }],
+    emit: (part) => parts1.push(part),
+  })
+  let call
+  for (let attempt = 0; attempt < 200 && !call; attempt++) {
+    await wait(5)
+    call = parts1.find((part) => part.type === "tool-call")
+  }
+  assert.ok(call, "first run emitted the tool call")
+  await run1
+  return { sessions, bridgeUrl }
+}
+
+test("a tool call posted after the step returned is refused within a bounded time", async (t) => {
+  const { bridgeUrl } = await pendingCallRun(t, "ses_late")
+  const late = postJson(bridgeUrl, { jsonrpc: "2.0", id: 99, method: "tools/call", params: { name: "question", arguments: { q: "late" } } }).catch(() => ({ status: 0, body: "" }))
+  const outcome = await Promise.race([late, wait(2000).then(() => "timeout")])
+  assert.notEqual(outcome, "timeout", "late call must settle within a bounded time")
+  assert.equal(outcome.status, 200)
+  assert.equal(JSON.parse(outcome.body).result.isError, true)
+})
+
+test("cancelling the session settles a tool call posted after the step returned", async (t) => {
+  const { sessions, bridgeUrl } = await pendingCallRun(t, "ses_late_cancel")
+  const late = postJson(bridgeUrl, { jsonrpc: "2.0", id: 98, method: "tools/call", params: { name: "question", arguments: { q: "late" } } }).catch(() => ({ status: 0, body: "" }))
+  await wait(50)
+  await sessions.idle("ses_late_cancel")
+  const outcome = await Promise.race([late, wait(2000).then(() => "timeout")])
+  assert.notEqual(outcome, "timeout", "cancelled session must settle the late call")
+})
+
+test("a late call from a closed conversation cannot be consumed by a newer turn", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  const urls = []
+  let releaseSecond = () => undefined
+  const hold = new Promise((resolve) => {
+    releaseSecond = () => resolve(null)
+  })
+  agy.handler = async (ctx, index) => {
+    urls.push(ctx.bridgeUrl)
+    if (index === 1) {
+      ctx.emitText("first")
+      ctx.finish({ stopReason: "end_turn" })
+      return
+    }
+    ctx.emitText("second")
+    await hold
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  await runStep(sessions, "ses_gen", [user("one")])
+  const parts2 = []
+  const run2 = sessions.run({
+    sessionID: "ses_gen",
+    directory: "/repo",
+    model: "gemini-4-neon",
+    prompt: [{ role: "system", content: "New instructions" }, user("two")],
+    tools: [{ name: "question", description: "Ask", inputSchema: { type: "object", properties: {} } }],
+    emit: (part) => parts2.push(part),
+  })
+  for (let attempt = 0; attempt < 200 && !parts2.some((part) => part.type === "text-delta"); attempt++) await wait(5)
+  const late = postJson(urls[0], { jsonrpc: "2.0", id: 77, method: "tools/call", params: { name: "question", arguments: {} } }).catch(() => ({ status: 0, body: "" }))
+  const outcome = await Promise.race([late, wait(2000).then(() => "timeout")])
+  releaseSecond()
+  await run2
+  assert.equal(outcome.status, 404)
+  assert.ok(!parts2.some((part) => part.type === "tool-call"), "late call must not be emitted in the newer turn")
+})
