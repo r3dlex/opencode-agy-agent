@@ -1,7 +1,8 @@
 // Subscription quota reader for Antigravity (`agy -p "/usage" --output-format json`),
 // exposed over the generic OpenCode `provider-usage.<providerID>` RPC contract.
 import { spawn } from "node:child_process"
-import { executable, signedInSince } from "./acp.js"
+import { executable, signedInSince, spawnContained } from "./acp.js"
+import { ContainmentError, TeardownError, runtimeContainment } from "./containment.js"
 import { PROVIDER_ID } from "./model.js"
 
 const PROVIDER_NAME = "Antigravity Agent"
@@ -139,45 +140,53 @@ export class Usage {
   }
 }
 
-export function fetchAgyUsage() {
+export function fetchAgyUsage({ spawn: spawnFn = spawn, containment = runtimeContainment, command = executable(), timeoutMs = FETCH_TIMEOUT_MS } = {}) {
   return new Promise((resolve) => {
     let stdout = ""
     let stderr = ""
     let overflow = false
     let settled = false
+    let timer
     const finish = (result) => {
       if (settled) return
       settled = true
       clearTimeout(timer)
       resolve(result)
     }
-    const child = spawn(executable(), ["-p", "/usage", "--output-format", "json"], {
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    })
-    const timer = setTimeout(() => {
-      child.kill()
-      finish({ configured: true, ok: false, groups: [] })
-    }, FETCH_TIMEOUT_MS)
-    timer.unref?.()
-    child.stdout.setEncoding("utf8")
-    child.stderr.setEncoding("utf8")
-    child.stdout.on("data", (chunk) => {
-      if (stdout.length + chunk.length > MAX_OUTPUT_BYTES) {
-        overflow = true
-        child.kill()
+    const start = async () => {
+      let child
+      try {
+        child = await spawnContained(spawnFn, containment, command, ["-p", "/usage", "--output-format", "json"], ["ignore", "pipe", "pipe"])
+      } catch (error) {
+        finish(error instanceof ContainmentError || error instanceof TeardownError ? { configured: true, ok: false, groups: [] } : { configured: false, ok: false, groups: [] })
         return
       }
-      stdout += chunk
-    })
-    child.stderr.on("data", (chunk) => {
-      if (stderr.length < 16_384) stderr += chunk.slice(0, 16_384 - stderr.length)
-    })
-    child.once("error", () => finish({ configured: false, ok: false, groups: [] }))
-    child.once("close", (code) => {
-      if (overflow) return finish({ configured: true, ok: false, groups: [] })
-      finish(parseUsageOutput(stdout, stderr, code))
-    })
+      timer = setTimeout(() => {
+        void containment.confirmTeardown(child)
+        finish({ configured: true, ok: false, groups: [] })
+      }, timeoutMs)
+      timer.unref?.()
+      child.stdout.setEncoding("utf8")
+      child.stderr.setEncoding("utf8")
+      child.stdout.on("data", (chunk) => {
+        if (stdout.length + chunk.length > MAX_OUTPUT_BYTES) {
+          overflow = true
+          void containment.confirmTeardown(child)
+          return
+        }
+        stdout += chunk
+      })
+      child.stderr.on("data", (chunk) => {
+        if (stderr.length < 16_384) stderr += chunk.slice(0, 16_384 - stderr.length)
+      })
+      child.once("error", () => finish({ configured: false, ok: false, groups: [] }))
+      child.once("close", (code) => {
+        void containment.confirmTeardown(child)
+        if (overflow) return finish({ configured: true, ok: false, groups: [] })
+        finish(parseUsageOutput(stdout, stderr, code))
+      })
+    }
+    void start()
   })
 }
 
