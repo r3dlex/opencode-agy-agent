@@ -777,3 +777,22 @@ test("a late call from a closed conversation cannot be consumed by a newer turn"
   assert.equal(outcome.status, 404)
   assert.ok(!parts2.some((part) => part.type === "tool-call"), "late call must not be emitted in the newer turn")
 })
+
+test("a refusal split across text chunks restarts instead of saving a poisoned checkpoint", async (t) => {
+  const agy = new FakeToolAgy()
+  const sessions = new Sessions(memoryStorage(), () => agy)
+  t.after(() => sessions.close())
+  agy.handler = async (ctx, index) => {
+    if (index === 1) {
+      ctx.emitText("⚠ Individual quo")
+      ctx.emitText("ta reached. Please upgrade.")
+    } else {
+      ctx.emitText("fresh answer")
+    }
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  const parts = await runStep(sessions, "ses_split", [user("go")])
+  const text = parts.filter((part) => part.type === "text-delta").map((part) => part.delta).join("")
+  assert.equal(text, "fresh answer")
+  assert.equal(agy.prompts.length, 2)
+})

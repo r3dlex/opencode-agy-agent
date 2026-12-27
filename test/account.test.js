@@ -29,6 +29,7 @@ class FakeAgy {
       this.age = 0
     }
     this.running = true
+    return { authMethods: [{ id: "oauth-personal" }] }
   }
   notify() {}
   stop(reason) {
@@ -167,7 +168,12 @@ test("browser sign-in uses ACP and only signals a connection after agy confirms 
   await assert.rejects(signIn(agy, dir), /cancelled/)
   assert.equal(signedInSince(0, dir), false)
   assert.equal(stopCount, 1)
-  agy.request = async () => ({})
+  agy.request = async (method) => {
+    if (method === "authenticate") {
+      fs.writeFileSync(path.join(dir, "acp-login-2.log"), "authenticated successfully as dev@example.com\n")
+    }
+    return {}
+  }
   assert.equal(await signIn(agy, dir), LOGIN_MARKER)
   assert.equal(signedInSince(0, dir), true)
   assert.equal(stopCount, 2)
@@ -181,4 +187,50 @@ test("signedInAccount reads the last sign-in from this process's own log", () =>
   assert.equal(signedInAccount(6028, dir), "new@example.com")
   assert.equal(signedInAccount(1, dir), undefined)
   fs.rmSync(dir, { recursive: true })
+})
+
+const settleWithin = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve("timeout"), ms))])
+
+test("models() bounds refreshes when the runtime stays outdated", async (t) => {
+  const agy = new FakeAgy(0)
+  agy.outdated = true
+  agy.start = async () => {
+    agy.processes++
+    agy.running = true
+    return { authMethods: [{ id: "oauth-personal" }] }
+  }
+  const sessions = new Sessions(undefined, () => agy)
+  t.after(() => sessions.close())
+  const outcome = await settleWithin(sessions.models().then(() => "resolved", (error) => error.message), 2000)
+  assert.notEqual(outcome, "timeout")
+  assert.match(outcome, /sign in/i)
+})
+
+test("models() fails within a bounded time when agy never answers", async (t) => {
+  const agy = new FakeAgy(0)
+  agy.request = async (method) => {
+    if (method === "session/new") return new Promise(() => {})
+    return {}
+  }
+  const sessions = new Sessions(undefined, () => agy)
+  t.after(() => sessions.close())
+  sessions.controlTimeoutMs = 50
+  const outcome = await settleWithin(sessions.models().then(() => "resolved", (error) => error.message), 2000)
+  assert.notEqual(outcome, "timeout")
+  assert.match(outcome, /did not answer/)
+})
+
+test("signIn writes the marker only after the log confirms success", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-signin-"))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const agy = new FakeAgy(0)
+  agy.request = async () => ({})
+  await assert.rejects(signIn(agy, dir), /did not complete/)
+  assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
+})
+
+test("an accepted turn is not replayed on a fresh process", async () => {
+  const agy = new FakeAgy(0)
+  assert.equal(await run(agy), "hello")
+  assert.equal(agy.processes, 1)
 })
