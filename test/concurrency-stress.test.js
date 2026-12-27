@@ -296,13 +296,7 @@ test("switching A -> B -> A keeps cancel/close/resume attached to the correct se
 })
 
 test("telemetry", (t) => {
-  t.diagnostic(JSON.stringify({
-    sessions: counters.sessionIds.size,
-    prompts: counters.prompts,
-    cancels: counters.cancels,
-    switches: counters.switches,
-    maxInFlightPerSession: counters.maxInFlightPerSession,
-    maxInFlightGlobal: counters.maxInFlightGlobal,
-    elapsedMs: Date.now() - started,
-  }))
+  t.diagnostic(
+    `sessions=${counters.sessionIds.size} prompts=${counters.prompts} cancels=${counters.cancels} switches=${counters.switches} maxInFlightPerSession=${counters.maxInFlightPerSession} maxInFlightGlobal=${counters.maxInFlightGlobal} elapsedMs=${Date.now() - started}`,
+  )
 })

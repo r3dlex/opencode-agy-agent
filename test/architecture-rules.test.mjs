@@ -35,6 +35,21 @@ test("spawn-funneled rejects a host-facade spawn and accepts runtime adapters", 
   assert.equal(violations.length, 0)
 })
 
+test("spawn-funneled rejects exec and execSync outside the runtime adapters", async () => {
+  const violations = []
+  for (const name of ["exec", "execSync"]) {
+    const call = { type: "CallExpression", callee: { type: "Identifier", name }, loc: { start: { line: 7 } } }
+    await ruleSet.rules["spawn-funneled"].check(context({ nodes: [call], violations, files: ["src/index.js"] }))
+  }
+  assert.equal(violations.length, 2)
+  violations.length = 0
+  for (const name of ["exec", "execSync"]) {
+    const call = { type: "CallExpression", callee: { type: "Identifier", name }, loc: { start: { line: 7 } } }
+    await ruleSet.rules["spawn-funneled"].check(context({ nodes: [call], violations, files: ["src/acp.js", "src/usage.js"] }))
+  }
+  assert.equal(violations.length, 0)
+})
+
 test("storage-funneled rejects a new write module and accepts the owning adapters", async () => {
   const violations = []
   const matches = [{ file: "src/model.js", line: 11, column: 1, content: "storage.set(key, value)" }]
