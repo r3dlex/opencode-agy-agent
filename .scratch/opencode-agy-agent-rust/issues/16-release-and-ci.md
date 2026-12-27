@@ -2,7 +2,7 @@
 
 **What to build:** Native artifacts, package contents, binary resolution and CI gates are versioned and verified as one release contract.
 
-**Blocked by:** 15, 18
+**Blocked by:** 15; 18 superseded by owner wave-reorder decision 2026-12-28 (spec.md)
 
 **Status:** blocked
 
