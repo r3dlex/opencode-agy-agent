@@ -1,16 +1,17 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import plugin from "../src/index.js"
+import { setup } from "../src/index.js"
 import { RUNTIME } from "../src/model.js"
+import { registration } from "../test-support/plugin-fixtures.js"
 
 function context() {
   // A saved list, so loading does not ask a real agy for one.
   const values = new Map([["models", [{ id: "gemini-4-neon", name: "Gemini 4 Neon" }]]])
   return {
-    storage: { get: async (key) => values.get(key), set: async (key, value) => values.set(key, value), remove: async () => {} },
-    integration: { transform: async () => {} },
-    provider: { transform: async () => {}, reload: async () => {} },
-    session: { hook: async () => {}, get: async () => undefined },
+    storage: { get: async (key) => values.get(key), set: async (key, value) => { values.set(key, value) }, remove: async () => {} },
+    integration: { transform: async () => (registration()) },
+    provider: { transform: async () => (registration()), reload: async () => {} },
+    session: { hook: async () => (registration()), get: async () => undefined },
     event: { subscribe: () => ({ async *[Symbol.asyncIterator]() {} }) },
     location: { directory: "/repo" },
   }
@@ -22,7 +23,7 @@ test("upgrading routes new requests to new code while the old process drains", a
   const old = { owners: 0, agy: { running: true }, close: () => (closed = true) }
   old.unloading = setTimeout(old.close, 30_000)
   globalThis[RUNTIME] = old
-  const unload = await plugin.setup(context())
+  const unload = await setup(context())
   const current = globalThis[RUNTIME]
   await current.listening
   t.after(async () => {
@@ -41,7 +42,7 @@ test("upgrading routes new requests to new code while the old process drains", a
 
 test("a plugin reload in every location keeps agy, and only a lasting unload stops it", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] })
-  const [a, b] = [await plugin.setup(context()), await plugin.setup(context())]
+  const [a, b] = [await setup(context()), await setup(context())]
   const sessions = globalThis[RUNTIME]
   await sessions.listening
   const runtimes = new Set([sessions])
@@ -57,8 +58,9 @@ test("a plugin reload in every location keeps agy, and only a lasting unload sto
 
   await a()
   await b()
-  const { default: replacement } = await import("../src/index.js?reloaded")
-  const reloaded = await replacement.setup(context())
+  const reloadedIndexSpecifier = "../src/index.js?reloaded"
+  const { setup: replacementSetup } = await import(reloadedIndexSpecifier)
+  const reloaded = await replacementSetup(context())
   runtimes.add(globalThis[RUNTIME])
   await globalThis[RUNTIME].listening
   t.mock.timers.tick(30_000)

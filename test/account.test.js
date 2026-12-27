@@ -153,7 +153,7 @@ test("browser sign-in uses ACP and only signals a connection after agy confirms 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-log-"))
   t.after(() => fs.rmSync(dir, { recursive: true }))
   let stopCount = 0
-  const agy = {
+  const agy = /** @type {{ start: () => Promise<{ authMethods: { id: string }[] }>, stop: () => number, request: (method: string, params: unknown) => Promise<unknown> }} */ ({
     start: async () => ({ authMethods: [{ id: "oauth-personal" }] }),
     stop: () => stopCount++,
     request: async (method, params) => {
@@ -162,7 +162,7 @@ test("browser sign-in uses ACP and only signals a connection after agy confirms 
       assert.equal(signedInSince(0, dir), false)
       throw new Error("Sign-in was cancelled")
     },
-  }
+  })
   await assert.rejects(signIn(agy, dir), /cancelled/)
   assert.equal(signedInSince(0, dir), false)
   assert.equal(stopCount, 1)

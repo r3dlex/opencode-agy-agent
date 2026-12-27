@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import plugin from "../src/index.js"
+import { setup } from "../src/index.js"
 import { RUNTIME, createAgyAgent } from "../src/model.js"
+import { registration } from "../test-support/plugin-fixtures.js"
 
 const MIXED = [
   { id: "gemini-4-neon-high", name: "Gemini 4 Neon (High)" },
@@ -21,10 +22,17 @@ function location(saved) {
   let transform
   state.emit = (event) => (state.events.push(event), state.wake?.())
   state.ctx = {
-    storage: { get: async (key) => values.get(key), set: async (key, value) => values.set(key, value), remove: async () => {} },
+    storage: { get: async (key) => values.get(key), set: async (key, value) => { values.set(key, value) }, remove: async () => {} },
     integration: { transform: async () => {} },
-    provider: { transform: async (callback) => (transform = callback)({ add }), reload: async () => (state.reloads++, transform({ add })) },
-    session: { hook: async () => {}, get: async () => undefined },
+    provider: {
+      transform: async (callback) => {
+        transform = callback
+        transform({ add })
+        return registration()
+      },
+      reload: async () => (state.reloads++, transform({ add })),
+    },
+    session: { hook: async () => (registration()), get: async () => undefined },
     event: {
       subscribe: () => ({
         async *[Symbol.asyncIterator]() {
@@ -54,7 +62,7 @@ function runtime(t, models) {
 test("only Gemini models are offered, from a saved list and from the list agy reports", async (t) => {
   const sessions = runtime(t, async () => assert.fail("a saved list needs no read at load"))
   const here = location(MIXED)
-  t.after(await plugin.setup(here.ctx))
+  t.after(await setup(here.ctx))
   assert.deepEqual(here.offered, GEMINI)
 
   await sessions.onModels(reported([{ id: "gemini-4-carbon-low" }, ...MIXED]))
@@ -67,8 +75,8 @@ test("with no saved list, every location gets agy's list from one read at load",
   let answer
   const sessions = runtime(t, () => new Promise((resolve) => (answer = resolve)))
   const [here, there] = [location(), location()]
-  t.after(await plugin.setup(here.ctx))
-  t.after(await plugin.setup(there.ctx))
+  t.after(await setup(here.ctx))
+  t.after(await setup(there.ctx))
   assert.deepEqual([here.offered, there.offered], [[], []])
 
   answer(reported(MIXED))
@@ -84,7 +92,7 @@ test("agy missing or signed out leaves no models until a sign-in for this integr
     return reported(MIXED)
   })
   const here = location()
-  t.after(await plugin.setup(here.ctx))
+  t.after(await setup(here.ctx))
   await settle()
   assert.deepEqual(here.offered, [])
 

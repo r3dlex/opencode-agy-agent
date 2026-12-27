@@ -15,6 +15,17 @@ const CONTEXT = 1_048_576
 // A hot reload can briefly leave the shared runtime without a plugin instance.
 const UNLOAD_GRACE_MS = 30_000
 
+/**
+ * @typedef {object} SetupContext
+ * @property {Pick<Plugin.Context["storage"], "get" | "set">} storage
+ * @property {Pick<Plugin.Context["integration"], "transform">} integration
+ * @property {Pick<Plugin.Context["provider"], "transform" | "reload">} provider
+ * @property {Pick<Plugin.Context["session"], "hook" | "get">} session
+ * @property {Pick<Plugin.Context["event"], "subscribe">} event
+ * @property {{ directory: string }} location
+ * @property {Pick<Plugin.Context["rpc"], "register">} [rpc]
+ */
+
 // Earlier versions close their process 30s after unload, even mid-generation.
 // Hold one owner until the old process has stopped itself after its last turn.
 function retire(previous, current) {
@@ -33,8 +44,9 @@ function retire(previous, current) {
   drain()
 }
 
-export default Plugin.define({
+const plugin = {
   id: "opencode-agy-agent",
+  /** @param {SetupContext} ctx */
   async setup(ctx) {
     let sessions = globalThis[RUNTIME]
     if (!sessions || (sessions.agy && sessions.version !== pkg.version)) {
@@ -43,7 +55,8 @@ export default Plugin.define({
       if (previous) retire(previous, sessions)
     }
     sessions.version = pkg.version
-    const usage = (sessions.usage ??= new Usage())
+    sessions.usage ??= new Usage()
+    const usage = sessions.usage
     clearTimeout(sessions.unloading)
     sessions.owners = (sessions.owners ?? 0) + 1
     const saved = await ctx.storage.get(CATALOG_KEY)
@@ -60,7 +73,8 @@ export default Plugin.define({
       await ctx.storage.set(CATALOG_KEY, catalog)
       await ctx.provider.reload()
     }
-    const listeners = (sessions.modelListeners ??= new Set())
+    sessions.modelListeners ??= new Set()
+    const listeners = sessions.modelListeners
     listeners.add(update)
     sessions.onModels = (options) => Promise.all([...listeners].map((listener) => listener(options)))
     // Asks agy for the list without a conversation: one read for every location asking at the same time. With agy
@@ -90,7 +104,7 @@ export default Plugin.define({
     })
     if (ctx.rpc?.register) {
       await ctx.rpc.register(USAGE_RPC, {
-        read: (input, call) => usage.read({ modelId: input?.modelId, catalog, signal: call.signal }),
+        read: (/** @type {{ modelId?: string }} */ input, call) => usage.read({ modelId: input?.modelId, catalog, signal: call.signal }),
       })
     }
 
@@ -128,7 +142,7 @@ export default Plugin.define({
     ;(async () => {
       for await (const event of events) {
         // A sign-in or an account switch can change the plan, and with it the models.
-        if (event.type.startsWith("credential.")) {
+        if (event.type === "credential.updated" || event.type === "credential.switched") {
           if (event.data?.integrationID === PROVIDER_ID) {
             usage.clear()
             refresh()
@@ -156,7 +170,10 @@ export default Plugin.define({
       sessions.unloading.unref?.()
     }
   },
-})
+}
+
+export const setup = plugin.setup
+export default Plugin.define(plugin)
 
 function toModel(entry) {
   const defaults = Model.Info.default(PROVIDER_ID, Model.ID.make(entry.id))
