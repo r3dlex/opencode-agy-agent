@@ -99,6 +99,7 @@ test("Usage caches snapshots across models, deduplicates in-flight reads and res
   const r2 = await p2
   assert.equal(calls, 1)
   assert.equal(r2.ok, true)
+  assert.equal(r2.providerName, "Antigravity Rust")
   assert.equal(r2.windows["5h"].remainingPercent, 98.02)
 
   // Cached for 60s even when switching to another model group.
@@ -135,4 +136,11 @@ test("USAGE_RPC definition follows the generic contract without JSON Schema patt
   assert.equal(USAGE_RPC.id, "provider-usage.agy-agent")
   assert.ok(USAGE_RPC.methods.read)
   assert.equal(JSON.stringify(USAGE_RPC).includes('"pattern"'), false)
+})
+
+test("a failed usage read still reports the Antigravity Rust display name", async () => {
+  const usage = new Usage({ fetch: () => ({ configured: false, ok: false }) })
+  const result = await usage.read()
+  assert.equal(result.ok, false)
+  assert.equal(result.providerName, "Antigravity Rust")
 })

@@ -18,7 +18,7 @@ documents for Zed, JetBrains IDEs, Xcode and other ACP clients. It is not affili
    }
    ```
 
-3. In OpenCode, connect **Antigravity Agent** and choose **Sign in with Google (agy)**. `agy` reuses its signed-in
+3. In OpenCode, connect **Antigravity Rust** and choose **Sign in with Google (agy)**. `agy` reuses its signed-in
    account or opens Google sign-in in the browser on the machine running `agy`.
 
 To switch accounts, run `agy acp --login --app-data-dir opencode-agent` in a terminal on that machine and follow
@@ -35,7 +35,7 @@ the prompts. Reconnecting in OpenCode alone does not force an account picker.
 
 ## Models: Gemini only
 
-Antigravity Agent lists the Gemini models `agy` reports for your account, and nothing else. Claude and GPT-OSS models
+Antigravity Rust lists the Gemini models `agy` reports for your account, and nothing else. Claude and GPT-OSS models
 are never listed, and a request for one is refused, even when your Google AI plan includes them. Google's
 [ACP documentation](https://antigravity.google/docs/ide/extensions/acp/) reserves them for a few named clients:
 

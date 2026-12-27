@@ -24,7 +24,7 @@ class AgyAgentModel {
   supportedUrls = {}
 
   constructor(modelId, options) {
-    if (!isGeminiModel(modelId)) throw new Error(`Antigravity Agent only runs Gemini models, not ${modelId}`)
+    if (!isGeminiModel(modelId)) throw new Error(`Antigravity Rust only runs Gemini models, not ${modelId}`)
     this.modelId = modelId
     const thought = options.thoughtLevel
     if (thought !== undefined && !THOUGHT_LEVELS.includes(thought))
@@ -33,7 +33,7 @@ class AgyAgentModel {
   }
 
   async doGenerate() {
-    throw new Error("Antigravity Agent models only support streaming")
+    throw new Error("Antigravity Rust models only support streaming")
   }
 
   async doStream(options) {
