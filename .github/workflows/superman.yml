@@ -42,7 +42,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          npm install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
+          NODE_BIN="$(dirname "$(readlink -f "$(command -v node)")")"
+          "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
           echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
         if: matrix.platform == 'linux-arm64'
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
@@ -92,7 +93,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          npm install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
+          NODE_BIN="$(dirname "$(readlink -f "$(command -v node)")")"
+          "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" pnpm@12.29.0
           echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
         if: matrix.platform == 'linux-arm64'
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
