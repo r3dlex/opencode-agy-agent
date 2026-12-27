@@ -39,6 +39,7 @@ class AgyAgentModel {
   async doStream(options) {
     const sessions = globalThis[RUNTIME]
     if (!sessions) throw new Error("The opencode-agy-agent plugin is not loaded")
+    if (sessions.unloading) throw new Error("The opencode-agy-agent plugin is unloading; retry the request")
     const abort = new AbortController()
     const signal = options.abortSignal ? AbortSignal.any([abort.signal, options.abortSignal]) : abort.signal
     const headers = options.headers ?? {}
