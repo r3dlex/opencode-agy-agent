@@ -635,3 +635,59 @@ test("refusal recovery guidance never includes the account identifier", async (t
   assert.ok(!text.includes("user@example.com"), "account identifier must not appear in stream text")
   assert.ok(text.includes("switch accounts"), "recovery guidance remains useful")
 })
+
+test("two concurrent first runs for one session create one entry and one agy conversation", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  agy.handler = async (ctx, index) => {
+    await wait(50)
+    ctx.emitText("response-" + index)
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  const [parts1, parts2] = await Promise.all([
+    runStep(sessions, "ses_race", [user("go")]),
+    runStep(sessions, "ses_race", [user("go")]),
+  ])
+  assert.ok(parts1.some((part) => part.type === "finish"), "first run settles")
+  assert.ok(parts2.some((part) => part.type === "finish"), "second run settles")
+  const sessionIds = new Set(agy.prompts.map((prompt) => prompt.sessionId))
+  assert.equal(sessionIds.size, 1, "expected one agy conversation, got " + sessionIds.size)
+})
+
+test("a tool result handed over during the quiet window keeps a single turn consumer", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  agy.handler = async (ctx, index) => {
+    if (index === 1) {
+      const reply = await ctx.callTool(1, "question", { q: "A or B?" })
+      if (!reply.body) return
+      ctx.emitText(JSON.parse(reply.body).result.content[0].text)
+      ctx.finish({ stopReason: "end_turn" })
+    } else {
+      ctx.emitText("unexpected second turn")
+      ctx.finish({ stopReason: "end_turn" })
+    }
+  }
+  const parts1 = []
+  const run1 = sessions.run({
+    sessionID: "ses_handover",
+    directory: "/repo",
+    model: "gemini-4-neon",
+    prompt: [user("Ask me first")],
+    tools: [{ name: "question", description: "Ask user", inputSchema: { type: "object", properties: {} } }],
+    emit: (part) => parts1.push(part),
+  })
+  let call
+  for (let i = 0; i < 200 && !call; i++) {
+    await wait(5)
+    call = parts1.find((part) => part.type === "tool-call")
+  }
+  assert.ok(call, "first run emitted the tool call")
+  const parts2 = await runStep(sessions, "ses_handover", [
+    user("Ask me first"),
+    { role: "assistant", content: [{ type: "tool-call", toolCallId: call.toolCallId, toolName: "question", input: { q: "A or B?" } }] },
+    toolResult(call.toolCallId, "question", "Option B"),
+  ])
+  await run1
+  const text2 = parts2.filter((part) => part.type === "text-delta").map((part) => part.delta).join("")
+  assert.equal(text2, "Option B")
+  assert.deepEqual(agy.cancels, [])
+})
