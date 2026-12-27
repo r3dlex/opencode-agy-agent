@@ -13,17 +13,18 @@
   ],
   "counts": {
     ".archgate/rules.d.ts": 23,
-    "src/acp.js": 9,
+    "src/acp.js": 12,
     "src/bridge.js": 3,
     "src/history.js": 12,
-    "src/index.js": 14,
+    "src/index.js": 17,
     "src/model.js": 6,
-    "src/sessions.js": 45,
-    "src/usage.js": 2,
-    "test/account.test.js": 1,
+    "src/sessions.js": 52,
+    "src/usage.js": 5,
+    "test/account.test.js": 2,
+    "test/concurrency-stress.test.js": 12,
     "test/models.test.js": 2,
     "test/reload.test.js": 1,
-    "test/sessions.test.js": 10,
+    "test/sessions.test.js": 8,
     "test/usage.test.js": 2
   }
 }
