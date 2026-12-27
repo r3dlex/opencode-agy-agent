@@ -33,7 +33,7 @@ function retire(previous, current) {
   clearTimeout(previous.unloading)
   previous.owners = (previous.owners ?? 0) + 1
   const drain = () => {
-    if (previous.owners > 1 || previous.agy.running || previous.busy) {
+    if (previous.owners > 1 || previous.busy) {
       setTimeout(drain, UNLOAD_GRACE_MS).unref?.()
       return
     }
@@ -41,7 +41,7 @@ function retire(previous, current) {
     previous.close()
     current.previous = undefined
   }
-  drain()
+  setTimeout(drain, UNLOAD_GRACE_MS).unref?.()
 }
 
 const plugin = {
@@ -58,6 +58,7 @@ const plugin = {
     sessions.usage ??= new Usage()
     const usage = sessions.usage
     clearTimeout(sessions.unloading)
+    sessions.unloading = undefined
     sessions.owners = (sessions.owners ?? 0) + 1
     const saved = await ctx.storage.get(CATALOG_KEY)
     // The models come from agy alone: the list it last reported for the signed-in account, or none yet.
@@ -161,12 +162,19 @@ const plugin = {
       listeners.delete(update)
       await events[Symbol.asyncIterator]?.().return?.()
       if (--sessions.owners > 0) return
-      sessions.unloading = setTimeout(() => {
+      const drain = () => {
+        sessions.unloading = undefined
         if (sessions.owners > 0) return
+        if (sessions.busy) {
+          sessions.unloading = setTimeout(drain, UNLOAD_GRACE_MS)
+          sessions.unloading.unref?.()
+          return
+        }
         usage.clear()
         sessions.close()
         if (globalThis[RUNTIME] === sessions) delete globalThis[RUNTIME]
-      }, UNLOAD_GRACE_MS)
+      }
+      sessions.unloading = setTimeout(drain, UNLOAD_GRACE_MS)
       sessions.unloading.unref?.()
     }
   },
