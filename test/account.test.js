@@ -72,12 +72,13 @@ test("a quota refusal restarts agy once and the retried turn shows only the new 
   assert.match(agy.stops[0], /pick up the Antigravity account/)
 })
 
-test("a refusal that survives the restart is shown once, with the signed-in account", async () => {
+test("a refusal that survives the restart is shown once, without the account identifier", async () => {
   const agy = new FakeAgy(2)
   const text = await run(agy)
   assert.equal(agy.processes, 2)
   assert.equal(text.split("Individual quota reached").length, 2)
-  assert.match(text, /Antigravity account: old@example\.com/)
+  assert.ok(!text.includes("old@example.com"), "account identifier must be redacted")
+  assert.match(text, /switch accounts/, "recovery guidance remains")
 })
 
 test("an agy process older than MAX_AGE_MS restarts before a new turn", async () => {
