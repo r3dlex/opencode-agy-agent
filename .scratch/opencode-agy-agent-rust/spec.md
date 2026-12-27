@@ -121,3 +121,22 @@ Recorded while implementing ticket 11 on `spec/opencode-agy-agent-rust--adoption
 - G2 and G3 stay red on the spec branch by construction: the G2 test-report acceptance misparses the concurrency-stress telemetry diagnostic (a bare JSON object on stdout) as a Vitest report, and G3 knip reports four dead src exports (APP_DATA_DIR, AcpError, IDLE_MS, TOOL_WAIT_MS). Both fixes are src/** or test/** work and ride the ticket 11 ticket branch.
 - Criterion 3 planned rules (facade-import, blind-write, env-funnel, redaction, token-transport, protocol/storage-namespace, package-export) are explicitly deferred by this spec decision: no fixtures exist for them yet and no coverage claim is made for them. They remain planned coverage until their own fixtures land (Testing Decisions).
 - Criterion 4 GEN-002 review: the generated YAML and shell parsing in `GEN-002-tests-through-superman.rules.ts` was reviewed against `RuleContext.readYAML`. readYAML returns position-free parsed values (rules.d.ts `ReadYamlResult` carries no line or column information), while every GEN-002 violation report carries `file` and `line`; a readYAML-based rewrite cannot produce the required line-accurate reports without a second positional pass, which is what the line parser is, and the shell segment splitting is orthogonal to YAML parsing. The review found no dead constants (every declared regex is used). Decision: justified through the spec flow; the line-accurate parser stays, and the review is recorded in the GEN-002 ADR.
+
+### Wave reorder decision (owner, 2026-12-28)
+
+The owner reordered the wave by direct instruction: tickets 13-16 (Rust pure
+core, ACP sidecar, containment bridge, release/CI) proceed BEFORE tickets 17
+(crabify JavaScript conversion pipeline) and 18 (Open Work v2/Connect). The
+"Blocked by" headers in issues/13-rust-pure-core.md and
+issues/16-release-and-ci.md that reference 17 and 18 are superseded by this
+record; 14 and 15 keep their sequential dependency on 13 and 14.
+
+Recorded consequence, accepted by the owner: the Rust slices in 13-16 proceed
+without the crabify parity-receipt process until ticket 17 lands. Ticket 13's
+contract criteria still apply through the ticket-12 golden tests (the same
+public contract tests must pass against the JavaScript and Rust
+implementations). Tickets 17 and 18 remain required and are scheduled after
+ticket 16; their own blockers (human approval of the crabify requirements
+ledger, CARGO_REGISTRY_TOKEN, the release environment, upstream crabify
+tickets 05/06/10, and an Open Work v2 host) are unchanged.
+
