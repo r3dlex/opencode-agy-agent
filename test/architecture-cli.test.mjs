@@ -66,6 +66,8 @@ function expectRulePass(result, total) {
 const SPAWN_PROBES = {
   spawn: 'import { spawn } from "node:child_process"\nspawn("true", [])\n',
   spawnSync: 'import { spawnSync } from "node:child_process"\nspawnSync("true", [])\n',
+  exec: 'import { exec } from "node:child_process"\nexec("true")\n',
+  execSync: 'import { execSync } from "node:child_process"\nexecSync("true")\n',
   execFile: 'import { execFile } from "node:child_process"\nexecFile("true", [])\n',
   execFileSync: 'import { execFileSync } from "node:child_process"\nexecFileSync("true", [])\n',
   fork: 'import { fork } from "node:child_process"\nfork("child.js")\n',
