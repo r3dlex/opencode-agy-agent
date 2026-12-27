@@ -1,0 +1,11 @@
+{
+  "entry": [
+    "src/index.js",
+    "src/model.js",
+    "test/**/*.test.js",
+    "test/**/*.test.mjs",
+    "test-support/fake-agy-*.mjs",
+    "test-support/tree-spawn.mjs"
+  ],
+  "project": ["src/**/*.js", "test/**/*.js", "test/**/*.mjs", "test-support/**/*.js", "test-support/**/*.mjs"]
+}

@@ -7,7 +7,7 @@ type NodeShape = {
   property?: unknown
 }
 
-const SPAWN_CALLS = new Set(["spawn", "spawnSync", "execFile", "execFileSync", "fork"])
+const SPAWN_CALLS = new Set(["spawn", "spawnSync", "exec", "execSync", "execFile", "execFileSync", "fork"])
 const SPAWN_ADAPTERS = new Set(["src/acp.js", "src/usage.js"])
 const STORAGE_WRITE = /\bstorage\??\.(?:set|remove)\s*\(/u
 const STORAGE_ADAPTERS = new Set(["src/sessions.js", "src/index.js"])
