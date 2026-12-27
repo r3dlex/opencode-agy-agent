@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "decision": "ticket 11 acceptance criterion (prose-comment baseline recorded with superman comments record), .scratch/opencode-agy-agent-rust/issues/11-superman-adoption-cleanup.md; spec Testing Decisions, .scratch/opencode-agy-agent-rust/spec.md",
   "exclude": [],
   "directives": [
     {
@@ -10,5 +11,19 @@
       "reason": "Archgate 0.63.0 rule-module contract"
     }
   ],
-  "counts": { ".archgate/rules.d.ts": 22 }
+  "counts": {
+    ".archgate/rules.d.ts": 23,
+    "src/acp.js": 9,
+    "src/bridge.js": 3,
+    "src/history.js": 12,
+    "src/index.js": 14,
+    "src/model.js": 6,
+    "src/sessions.js": 45,
+    "src/usage.js": 2,
+    "test/account.test.js": 1,
+    "test/models.test.js": 2,
+    "test/reload.test.js": 1,
+    "test/sessions.test.js": 10,
+    "test/usage.test.js": 2
+  }
 }
