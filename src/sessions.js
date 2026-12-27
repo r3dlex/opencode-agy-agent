@@ -22,6 +22,7 @@ const NO_REPLY = Symbol("no-reply")
 const RESTARTED = "agy restarted to pick up the Antigravity account signed in with agy; send the message again"
 // Tool calls that arrive this close together end the same OpenCode step.
 const QUIET_MS = 150
+const MAX_OWN_CALLS = 64
 const PREFIX = "mcp_oc_"
 const BRIDGE = fileURLToPath(new URL("./bridge.js", import.meta.url))
 const CANCELLED = { content: [{ type: "text", text: "Cancelled by user." }], isError: true }
@@ -55,9 +56,13 @@ export function toolName(name, prefix = PREFIX) {
 // instead. The server name is unique to this session. Later updates may carry only the call ID.
 const isOwnTool = (update, entry) => {
   if (!entry.prefix) return false
-  const own = [update.name, update.title].some((value) => value?.includes(entry.prefix)) ||
-    JSON.stringify(update).includes(entry.server)
-  if (own && update.toolCallId) entry.ownCalls.add(update.toolCallId)
+  const own = [update.name, update.title].some(
+    (value) => value?.startsWith(entry.prefix) || value?.startsWith(`${entry.server}/`),
+  ) || update.rawInput?.ServerName === entry.server
+  if (own && update.toolCallId) {
+    entry.ownCalls.add(update.toolCallId)
+    if (entry.ownCalls.size > MAX_OWN_CALLS) entry.ownCalls.delete(entry.ownCalls.values().next().value)
+  }
   return own || entry.ownCalls.has(update.toolCallId)
 }
 

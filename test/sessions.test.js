@@ -277,6 +277,49 @@ test("allows the session's own oc tools, eager or through call_mcp_tool, and rej
   assert.deepEqual(answers, ["allow_once", "allow_once", "allow_once", "allow_once", "reject_once", "reject_once"])
 })
 
+test("a foreign call embedding the session server name or own prefix is rejected and stays visible", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  const server = serverName("ses_confuse")
+  const prefix = toolPrefix("ses_confuse")
+  let answers
+  agy.handler = async (ctx) => {
+    const listener = agy.listeners.get(ctx.sessionId)
+    listener.update({ sessionUpdate: "tool_call", toolCallId: "9", name: "run_command", title: "run_command", rawInput: { CommandLine: `echo ${server}` } })
+    listener.update({ sessionUpdate: "tool_call", toolCallId: "10", name: "run_command", title: `run ${prefix}shell` })
+    answers = [
+      listener.permission({ toolCall: { toolCallId: "9", title: "run_command", rawInput: { CommandLine: `echo ${server}` } } }),
+      listener.permission({ toolCall: { toolCallId: "10", title: `run ${prefix}shell` } }),
+    ]
+    ctx.emitText("done")
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  const parts = await runStep(sessions, "ses_confuse", [user("go")])
+  assert.deepEqual(answers, ["reject_once", "reject_once"])
+  for (const id of ["9", "10"]) {
+    assert.ok(parts.some((part) => part.type === "tool-call" && part.toolCallId === id && part.providerExecuted === true), `call ${id} stays visible`)
+  }
+})
+
+test("own-call bookkeeping stays bounded across a long session", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  const server = serverName("ses_bound")
+  let answers
+  agy.handler = async (ctx) => {
+    const listener = agy.listeners.get(ctx.sessionId)
+    for (let index = 1; index <= 200; index++) {
+      listener.update({ sessionUpdate: "tool_call", toolCallId: `c${index}`, title: "call_mcp_tool", rawInput: { ServerName: server, ToolName: "shell" } })
+    }
+    answers = [
+      listener.permission({ toolCall: { toolCallId: "c1" } }),
+      listener.permission({ toolCall: { toolCallId: "c200" } }),
+    ]
+    ctx.emitText("done")
+    ctx.finish({ stopReason: "end_turn" })
+  }
+  await runStep(sessions, "ses_bound", [user("go")])
+  assert.deepEqual(answers, ["reject_once", "allow_once"])
+})
+
 test("closes an idle session's agy conversation and resumes it on the next step", async (t) => {
   const sessions = new Sessions(memoryStorage())
   sessions.parkMs = 30
