@@ -1,0 +1,5 @@
+{
+  "domains": { "general": "GEN" },
+  "baseBranch": "origin/main",
+  "strict": true
+}

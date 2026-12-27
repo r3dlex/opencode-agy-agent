@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "repository": "r3dlex/opencode-agy-agent",
+  "scheduleCron": "17 3 * * *",
+  "actions": {
+    "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  "profiles": [
+    {
+      "id": "macos-arm64",
+      "check": "gates (macos-arm64)",
+      "os": "macos",
+      "arch": "arm64",
+      "runsOn": [
+        "self-hosted",
+        "macOS",
+        "ARM64",
+        "r3dlex-org"
+      ],
+      "runnerGroup": "default",
+      "access": "private-repo-read-only",
+      "nativeInventory": {
+        "recordedAt": "2026-12-25T12:56:39Z",
+        "host": "MacBook-Pro-von-Andre.local",
+        "tools": {
+          "deno": "2.9.9",
+          "archgate": "0.63.0",
+          "tsrs": "7.1.0-rc.4",
+          "biome": "2.6.11",
+          "trivy": "0.77.0",
+          "lefthook": "2.3.3",
+          "node": "26",
+          "pnpm": "12.29.0"
+        }
+      },
+      "tools": {
+        "deno": "2.9.9",
+        "archgate": "0.63.0",
+        "tsrs": "7.1.0-rc.4",
+        "biome": "2.6.11",
+        "trivy": "0.77.0",
+        "lefthook": "2.3.3",
+        "node": "26",
+        "pnpm": "12.29.0"
+      }
+    },
+    {
+      "id": "linux-x64",
+      "check": "gates (linux-x64)",
+      "os": "linux",
+      "arch": "x64",
+      "runsOn": [
+        "self-hosted",
+        "Linux",
+        "X64",
+        "r3dlex-org"
+      ],
+      "runnerGroup": "default",
+      "access": "private-repo-read-only",
+      "nativeInventory": {
+        "recordedAt": "2026-12-25T12:56:39Z",
+        "host": "andre-precision5570",
+        "tools": {
+          "deno": "2.9.9",
+          "archgate": "0.63.0",
+          "tsrs": "7.1.0-rc.4",
+          "biome": "2.6.11",
+          "trivy": "0.77.0",
+          "lefthook": "2.3.3",
+          "node": "26",
+          "pnpm": "12.29.0"
+        }
+      },
+      "tools": {
+        "deno": "2.9.9",
+        "archgate": "0.63.0",
+        "tsrs": "7.1.0-rc.4",
+        "biome": "2.6.11",
+        "trivy": "0.77.0",
+        "lefthook": "2.3.3",
+        "node": "26",
+        "pnpm": "12.29.0"
+      }
+    },
+    {
+      "id": "linux-arm64",
+      "check": "gates (linux-arm64)",
+      "os": "linux",
+      "arch": "arm64",
+      "runsOn": [
+        "self-hosted",
+        "Linux",
+        "ARM64",
+        "r3dlex-linux-arm64"
+      ],
+      "runnerGroup": "default",
+      "access": "private-repo-read-only",
+      "nativeInventory": {
+        "recordedAt": "2026-12-25T12:56:39Z",
+        "host": "colima",
+        "tools": {
+          "deno": "2.9.9",
+          "archgate": "0.63.0",
+          "tsrs": "7.1.0-rc.4",
+          "biome": "2.6.11",
+          "trivy": "0.77.0",
+          "lefthook": "2.3.3",
+          "node": "26",
+          "pnpm": "12.29.0"
+        }
+      },
+      "tools": {
+        "deno": "2.9.9",
+        "archgate": "0.63.0",
+        "tsrs": "7.1.0-rc.4",
+        "biome": "2.6.11",
+        "trivy": "0.77.0",
+        "lefthook": "2.3.3",
+        "node": "26",
+        "pnpm": "12.29.0"
+      }
+    }
+  ]
+}

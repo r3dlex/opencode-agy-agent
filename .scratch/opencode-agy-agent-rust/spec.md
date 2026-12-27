@@ -1,0 +1,111 @@
+# spec/opencode-agy-agent-rust: zero-trust Antigravity Rust runtime
+
+## Status
+
+Proposal-time snapshot on spec/opencode-agy-agent-rust: no commit, push, PR, publish or merge had been made. The umbrella link and Superman initialization were local and uncommitted. Eighteen tickets are proposed locally under .scratch/opencode-agy-agent-rust/issues/; none had been claimed or implemented at proposal time. Later commits require separate exact-set authorization and do not change this snapshot.
+
+## Problem Statement
+
+The Antigravity OpenCode provider needs a Rust implementation without losing its current ACP, model, history, tool-bridge, login, usage or reload behavior. Its current permission and session code also has fail-open and concurrency edges that a rewrite must not preserve. Agents need architectural rules that remain enforceable after the rewrite, not only a design document.
+
+## Solution
+
+Keep the small host-evaluated JavaScript facade required by OpenCode and Open Work v2, move portable runtime behavior into a Rust core and sidecar behind frozen public contracts, and land the proven security fixes first. Display the provider as Antigravity Rust while retaining the existing provider and package identifiers. Use crabify’s behavioral-capture and per-unit receipt process when its JavaScript pipeline is ready. Enforce module structure with Archgate and enforce interleaving, permission, credential, containment and host-compatibility behavior with runtime tests.
+
+## User Stories
+
+1. As an OpenCode user, I want the provider displayed as Antigravity Rust, so that I can distinguish it from the existing Antigravity plugin.
+2. As an OpenCode user, I want the existing provider and package identifiers to remain stable, so that my saved catalog and session checkpoints are not orphaned by a display rename.
+3. As an OpenCode user, I want the Antigravity Rust display name to remain distinguishable from the existing Antigravity plugin, so that I can select the intended provider.
+4. As a user running a foreign agy tool, I want every permission request to fail closed when no matching reject option exists, so that an allow-only response can never execute the tool.
+5. As a user running OpenCode tools, I want tool ownership determined from structured session and tool identifiers, so that arguments containing a server name cannot cause auto-approval.
+6. As a user sending concurrent turns in one session, I want one serialized owner and one event consumer, so that prompts, tool calls and stream parts are neither duplicated nor lost.
+7. As a user whose tool call arrives late, I want the bridge call settled or refused within a bounded time, so that agy does not stall until its own timeout.
+8. As a user whose account or quota changes, I want bounded, explicitly owned recovery, so that retries cannot recurse forever or repeat accepted tool effects.
+9. As a user reloading OpenCode, I want old runtime generations to drain without closing a successor, so that active generations are not cut off.
+10. As a user on macOS, Linux or Windows, I want every spawned runtime contained before its first protocol byte, so that a failed containment setup refuses the spawn.
+11. As a user reading diagnostics, I want credentials, account identifiers, permission parameters and message bodies redacted at the write seam, so that logs do not become a secondary credential store.
+12. As a maintainer, I want dependency advisories resolved through tested upgrades, so that critical spawn and archive-extraction vulnerabilities are not ignored or blindly auto-fixed.
+13. As a maintainer, I want Archgate rules with red fixtures and runtime regression tests, so that future agents cannot reintroduce the prohibited structures or races unnoticed.
+14. As a maintainer, I want the existing public contracts frozen before implementation moves, so that the Rust adapter can be compared against the current behavior rather than against a new interpretation.
+15. As a maintainer, I want inaccessible evidence and unenforced claims recorded explicitly, so that the project does not claim cross-machine diagnosis, upstream capabilities or malicious-insider protection it does not have.
+16. As an Open Work user, I want the plugin to load in the v2 engine with its spawn, storage, browser and keyring permissions explicit, so that the app can use Antigravity Rust safely.
+17. As an Open Work Connect user, I want a connected client to reach the engine where the plugin is loaded, so that pairing leads to a usable provider rather than only a connected transport.
+18. As a maintainer, I want each converted unit to carry differential and fuzz evidence plus a receipt, so that the Rust migration proves behavior instead of relying on compilation.
+
+## Implementation Decisions
+
+- OpenCode's current loading contract requires a host-evaluated JavaScript facade. A literal all-Rust package is out of scope unless OpenCode gains a native loading contract.
+- Open Work support targets its v2 engine. The v1 engine cannot load this OpenCode 2.x plugin, and Open Work Connect pairing does not itself inject or load a provider plugin.
+- Open Work v2 compatibility requires a verified plugin-injection path and explicit runtime permission evidence. The current build's generated config and missing local user-plugin path remain blockers, not claims of support.
+- The provider display name becomes Antigravity Rust. The provider ID, package ID, protocol identifiers and storage namespaces remain unchanged in this repository.
+- Coexistence evidence is limited to this provider and the existing Antigravity plugin. No other provider repository or identity is changed by this spec.
+- Existing external seams are frozen before implementation moves: OpenCode exports and hooks, AI SDK streaming, ACP NDJSON, the local tool-bridge HTTP and stdio protocols, settings, storage rows, usage RPC, notices, containment and package contents.
+- Security fixes land before Rust implementation slices. Each fix starts with a red test at an existing public seam.
+- The session runtime deepens incrementally behind the current facade. The current TypeScript implementation and the Rust sidecar are two adapters; a smaller interface is adopted only after parity evidence justifies it.
+- Ports are introduced only where production and test adapters justify them: ACP transport, session storage and ownership, containment, diagnostics and the tool relay. Pure conversion remains inside the module.
+- Permission selection never falls back to an arbitrary option. A missing exact reject outcome produces an explicit refusal or cancelled result. Own-tool recognition uses structured identifiers rather than serialized substring matching.
+- Each session has one serialized run owner and one turn-event consumer. Entry creation, late bridge calls, cancellation and checkpoint transitions have bounded waits and explicit ownership.
+- Recovery and model or usage refreshes are bounded. A rejected prompt does not consume the next user message, and an accepted turn is never blindly replayed.
+- Runtime generations drain explicitly. A stale generation cannot close its successor, and a replacement process cannot start beside an unconfirmed tree.
+- Every child is contained before its first protocol byte. Credential ownership remains inside agy; the plugin never reads, stores or forwards Google credentials.
+- Diagnostic redaction is mandatory at the encode and write seam. Permission parameters, account identifiers, tokens and message bodies are excluded by construction.
+- Cross-process checkpoint transitions use atomic ownership and monotonic updates where the storage adapter can provide them. Residual limitations are documented instead of claiming coordination the host cannot prove.
+- Archgate enforces module, import, identity and adapter structure using its RuleContext data access and AST helpers. Runtime tests enforce behavior under interleaving. Malicious code already inside the OpenCode process is an explicit out-of-scope attacker.
+- Dependency upgrades are separate tested slices. npm audit fix is not accepted as evidence or as an autonomous change.
+- Rust conversion uses crabify’s probe, spec approval, design, plan, faithful, idiomatic, validate and receipt pipeline for JavaScript source. Behavioral capture replaces a mechanical C-style faithful stage. AGI Rust slices wait for the corresponding crabify capability rather than assuming the v0 skeleton implements it.
+
+## Testing Decisions
+
+- Tests observe public behavior, not private fields. Existing seams are preferred over new ones, and each bugfix has one red-to-green vertical slice.
+- The approved seams are OpenCode registration and hooks, AI SDK model streaming, ACP stdio, the local tool-bridge HTTP endpoint and stdio framing, storage rows, usage RPC, notices, containment and package contents.
+- The existing node:test suite and FakeToolAgy driving the real loopback HTTP bridge are the prior art. New concurrency tests use delayed fake ACP peers and real bridge requests rather than module mocks.
+- The permission repro must prove that allow-only options never satisfy a reject request. Additional red cases cover structured own-tool confusion, two concurrent first runs, a late bridge POST, split refusal chunks, allow-only permission options and unbounded refresh retries.
+- Archgate rules use readFile, glob, grep, grepFiles, readJSON, readYAML, ast, findAstNodes, fileAtBase and structured report methods where each fits. By the end of ticket 11, every rule has a violating red fixture and a passing green fixture; the current working tree has those fixtures only for GEN-003.
+- Current static rules cover GEN-001 source links, GEN-002 workflow gate usage and GEN-003 spawn, storage and provider identity. Ticket 11 owns the missing GEN-001/002 fixtures, exec and execSync spawn coverage, and review of the generated GEN-002 parser. Facade-import, blind-write, env-funnel, redaction, token-transport, protocol/storage-namespace and package-export rules remain planned coverage until their own fixtures land. No static rule is presented as proof of atomicity, exactly-once delivery or containment behavior.
+- Runtime tests cover permission refusal, same-session serialization, late calls, checkpoint monotonicity, generation drain, credential-state transitions, redaction coverage and containment ordering on every supported platform.
+- The existing compatibility suite remains until each Rust replacement passes. Rust slices add cargo fmt --check, cargo clippy and cargo test without removing the host loading tests.
+- Live agy activation and, when available, coexistence with the existing Antigravity plugin are opt-in evidence recorded separately from the deterministic suite. No live claim is made from source inspection alone.
+- Open Work tests cover v2 plugin loading, registration and streaming, sandbox and external-directory permissions, child spawning, storage location, browser sign-in and keyring access. Connect evidence must show a paired client using the provider through the engine; transport pairing alone is insufficient.
+- Crabify evidence includes the requirements ledger, human-approved recovered spec, scenario capture, differential and fuzz results, unsafe ratchet where applicable, and a receipt per converted unit that names untested behavior.
+
+## Out of Scope
+
+- A pure-Rust OpenCode plugin without an upstream native loading capability.
+- Open Work v1 support, or a production Open Work Connect claim without a verified plugin-injection path, pairing key and runtime permission evidence.
+- Treating crabify’s current v0 spec-phase skeleton as an implemented JavaScript conversion pipeline.
+- Reading, copying, refreshing or forwarding Google credentials, or modifying the unmodified agy runtime.
+- Protecting against malicious code already executing inside the OpenCode process. Accidental stale routing and cross-process ownership are in scope; co-resident malicious memory access is not claimed to be solved.
+- Work in any other provider repository, cross-repository identity migration, or collection of logs from another machine without direct access and explicit read-only authorization.
+- Blind npm audit fix, dependency downgrades, gate waivers, inline suppressions, force pushes, tags, publishing or merges.
+- Renaming provider IDs, package IDs or storage namespaces without a separate migration spec.
+
+## Further Notes
+
+### Refined implementation prompt
+
+Preserve the current Antigravity feature set while making the provider visibly Antigravity Rust and technically safer. Freeze the existing public contracts first. Land fail-closed permission, exact tool identity, same-session serialization, bounded recovery, generation drain, redaction and containment fixes with red tests before moving behavior. Prove Open Work v2 loading, permissions and Connect use before calling the host compatible. Then use crabify’s behavioral-capture and receipt process to introduce a Rust core and sidecar incrementally behind the current facade, replaying the same contract and concurrency tests against both adapters. Keep provider and package identifiers stable unless a separate migration spec approves otherwise. Use Archgate for structure and runtime tests for behavior; record every claim that neither can prove.
+
+### Verified baseline
+
+- The umbrella contains opencode-agy-agent -> ../opencode-agy-agent, and .git/info/exclude ignores the link. The checkout itself remains a separate repository.
+- Superman initialization is local on spec/opencode-agy-agent-rust. Archgate 0.63.0 change-scopes every check against origin/main; GEN-003 was previously skipped because none of the 58 untracked adoption files matched src/**/*.js or package.json. Native CLI probes now prove activation: an in-scope spawn outside the adapters exits 1 with spawn-funneled at line 2, and a compliant in-scope file exits 0 with total 3 and passed 3. test/architecture-cli.test.mjs preserves both fixtures and fails against a vacuous zero-rule CLI.
+- After npm ci --ignore-scripts, the complete node --test suite passes 51/51 with ARCHGATE_BIN pointing to native Archgate 0.63.0, including three focused rule fixtures and two real-CLI integration tests. Biome lint passes on the new CLI test.
+- tsrs with allowJs and checkJs reports 65 errors, concentrated in session implementation and tests. Biome reports 5 errors, 4 warnings and 12 infos. These remain visible adoption work, not suppressed findings.
+- Local provisioning now uses the valid App key at ~/.config/superman-agent/app.pem (direct /app returned 200 for app 5526100, r3dlex-superman-bot), the dedicated agent gh config, native Archgate verified byte-identical to the reviewed release, matching Deno/Node/pnpm pins, and canonical tool assets plus four verified runtime digests. Remaining doctor/next blockers are the SSH push remote and App installation coverage: the installation covers r3dlex/superman but not r3dlex/opencode-agy-agent. No remote or installation scope was changed.
+- Dirty-tree superman gate pre-pr --gate G1 still reports invalid JSON because the gate runs in a tracked-HEAD snapshot that omits the untracked .archgate directory; native Archgate exits 1 with “No .archgate directory found” and empty stdout. The same exact native command in the repo returns valid JSON with total 3 and passed 3. Clean-head proof requires an authorized reviewed commit; the dirty-tree guard was not bypassed. Typecheck, gate metadata, comment baseline and lockfile debt remain in ticket 11.
+- npm audit --omit=dev reports 20 vulnerabilities: 16 moderate, 1 high and 3 critical. Findings include Windows cross-spawn injection through the OpenCode dependency tree and tar extraction containment issues.
+- The ACP wire repro outside the repository returned allow-1 for a foreign tool when only allow options existed and the session requested reject_once. The permanent regression test must start from this red result.
+- Source inspection also confirms serialized substring own-tool matching, unsynchronized first-entry creation, a single turn waiter, first-chunk-only refusal detection and unbounded refresh recursion. These are ticket hypotheses until their public-seam red tests execute.
+- Open Work 0.18.83 bundles opencode2 2.4.6 and opencode 1.18.33. Static evidence matches this plugin to the v2 API only. The v2 config is generated, project config can be disabled, and the only verified extra-plugin merge channel is org or cloud managed policy. No local user-plugin injection path was verified.
+- Open Work Connect uses deep-link pairing and local or streamable-HTTP MCP transport. Pairing does not load the plugin. This build embeds only a development Connect verification key, so no production pairing claim is made.
+- The umbrella keeps rea-crabify -> ../Personal/AiTool/rea-crabify. Crabify spec PR #1 merged as bdb061c; spec/crabify-v0-superman remains at ad27cbc, ahead 3 of origin/spec/crabify-v0. Ticket 01 is ready once its registry secret and release environment are provisioned; tickets 02-26 remain blocked. The JavaScript faithful stage is not implemented, and the checkout currently contains concurrent uncommitted work that this effort must not overwrite.
+- The deterministic advisory gate remains in ticket 02; ticket 11 owns the remaining gate metadata and clean-head proof after the real-CLI Archgate regression test landed in the working tree.
+
+### Evidence limits and external blockers
+
+- The adr-rule skill is not installed. Archgate rules must therefore be authored and reviewed explicitly; no adr-rule execution is claimed.
+- Open Work v2 plugin injection, runtime permissions and Connect pairing require app-level evidence or an upstream managed-config path. Until then, compatibility remains blocked.
+- Crabify conversion requires its own JavaScript behavioral-capture capabilities and rea with Node 22 or newer. AGI Rust tickets remain blocked until those capabilities and their receipts exist.
+- Raw logs, credentials, tokens, Antigravity account identifiers and message bodies stay out of specs, tickets, wiki and vault records. Public GitHub App identity configuration remains in the protected config and agent provisioning/review docs.
+- No push, PR, publish or merge is authorized by this spec. Any local commit requires separate exact-set authorization and review; the repository's human-only provisioning steps remain required.
