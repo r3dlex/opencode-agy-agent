@@ -18,7 +18,7 @@ export const okTurn = (ctx) => {
   return { stopReason: "end_turn" }
 }
 
-export class FakeRuntime {
+class FakeRuntime {
   owners = 0
   busy = false
   unloading = undefined
@@ -113,7 +113,7 @@ export function postJson(url, message) {
   return postRaw(url, JSON.stringify(message))
 }
 
-export function scriptedAgy(handler) {
+function scriptedAgy(handler) {
   const bridges = new Map()
   let created = 0
   let prompts = 0

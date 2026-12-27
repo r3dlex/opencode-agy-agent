@@ -102,7 +102,7 @@ export function executable() {
   return fs.existsSync(installed) ? installed : "agy"
 }
 
-export class AcpError extends Error {
+class AcpError extends Error {
   constructor(error) {
     super(error?.message ?? String(error))
     this.code = error?.code

@@ -8,13 +8,13 @@ import { fileURLToPath } from "node:url"
 import { Agy } from "./acp.js"
 import * as History from "./history.js"
 
-export const IDLE_MS = 5 * 60_000
+const IDLE_MS = 5 * 60_000
 // agy refreshes its Google token into the OS keyring it shares with `agy` and Antigravity, so a long-lived process
 // writes its account back over a newer sign-in. It restarts between turns once this old.
 export const MAX_AGE_MS = 15 * 60_000
 // agy times out ACP MCP tool calls after 180s. Pause the waiting agy turn before that so `question`, permission
 // prompts and long tools can wait indefinitely and resume the same agy conversation with their real results.
-export const TOOL_WAIT_MS = 150_000
+const TOOL_WAIT_MS = 150_000
 // agy reports these as the turn's only text. A restart picks up an account switched since it started.
 const REFUSAL = /^\s*⚠\uFE0F?\s*(?:Individual quota reached\b|(?:You are )?not logged into Antigravity\b)/i
 const REFUSAL_OPENINGS = ["⚠ individual quota reached", "⚠ not logged into ant gravity", "⚠ you are not logged into ant gravity"]
