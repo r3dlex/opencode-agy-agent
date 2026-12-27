@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { fetchAgyUsage } from "../src/usage.js"
-import { fakeContainment, fixture, isAlive, readPids, reapTree, spawnFixture, tempPidFile, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
+import { fakeContainment, fixture, isAlive, liveMemberKill, readPids, reapTree, spawnFixture, tempPidFile, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
 
 process.env.AGY_PATH = fixture("fake-agy-usage.mjs")
 
@@ -26,7 +26,7 @@ test("a usage fetch timeout reaps the whole tree, not only the root", async (t) 
   const { createContainment } = await import("../src/containment.js")
   const pidFile = tempPidFile(t, "agy-usage-")
   t.after(() => reapTree(pidFile))
-  const containment = createContainment({ termGraceMs: 50, killTimeoutMs: 2000, pollMs: 10 })
+  const containment = createContainment({ termGraceMs: 50, killTimeoutMs: 2000, pollMs: 10, kill: liveMemberKill })
   const result = await fetchAgyUsage({
     containment,
     timeoutMs: 150,
@@ -43,7 +43,7 @@ test("a new usage fetch waits for the previous tree's confirmed teardown", async
   const { createContainment } = await import("../src/containment.js")
   const pidFile = tempPidFile(t, "agy-usage-")
   t.after(() => reapTree(pidFile))
-  const containment = createContainment({ termGraceMs: 80, killTimeoutMs: 2000, pollMs: 10 })
+  const containment = createContainment({ termGraceMs: 80, killTimeoutMs: 2000, pollMs: 10, kill: liveMemberKill })
   const first = await fetchAgyUsage({
     containment,
     timeoutMs: 120,

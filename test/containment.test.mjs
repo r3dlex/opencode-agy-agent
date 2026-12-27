@@ -1,13 +1,13 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { ContainmentError, TeardownError, createContainment } from "../src/containment.js"
-import { isAlive, readPids, reapTree, spawnFixture, tempPidFile, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
+import { isAlive, liveMemberKill, readPids, reapTree, spawnFixture, tempPidFile, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
 
 const esrch = () => Object.assign(new Error("no such process"), { code: "ESRCH" })
 
 const treeRun = (t, extraEnv = {}) => {
   const pidFile = tempPidFile(t, "agy-containment-")
-  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10 })
+  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10, kill: liveMemberKill })
   const child = spawnFixture("fake-agy-tree.mjs", {
     ...containment.spawnOptions(),
     stdio: ["pipe", "ignore", "ignore"],

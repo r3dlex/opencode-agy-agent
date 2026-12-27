@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
 import test from "node:test"
 import { Agy } from "../src/acp.js"
-import { fakeContainment, fixture, isAlive, readPids, reapTree, spawnFixture, tempPidFile, waitFor, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
+import { fakeContainment, fixture, isAlive, liveMemberKill, readPids, reapTree, spawnFixture, tempPidFile, waitFor, waitForFile, waitForGone } from "../test-support/containment-helpers.mjs"
 
 process.env.AGY_PATH = fixture("fake-agy-tree.mjs")
 
@@ -195,7 +195,7 @@ test("a replacement start waits for the previous tree's confirmed teardown", asy
 test("stop reaps the whole process group, not only the root", async (t) => {
   const { createContainment } = await import("../src/containment.js")
   const pidFile = treeEnv(t)
-  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10 })
+  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10, kill: liveMemberKill })
   const agy = new Agy({
     containment,
     spawn: (_command, _args, options) => spawnFixture("fake-agy-tree.mjs", { ...options, env: { ...process.env, AGY_TREE_PID_FILE: pidFile } }),
@@ -214,7 +214,7 @@ test("a fresh runtime cannot start beside another runtime's unconfirmed teardown
   const pidFileA = treeEnv(t)
   const pidFileB = tempPidFile(t, "agy-acp-b-")
   t.after(() => reapTree(pidFileB))
-  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10 })
+  const containment = createContainment({ termGraceMs: 100, killTimeoutMs: 3000, pollMs: 10, kill: liveMemberKill })
   const first = new Agy({
     containment,
     spawn: (_command, _args, options) => spawnFixture("fake-agy-tree.mjs", { ...options, env: { ...process.env, AGY_TREE_PID_FILE: pidFileA, LEAF_TERM_DELAY_MS: "400" } }),
