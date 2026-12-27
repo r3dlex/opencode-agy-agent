@@ -24,7 +24,7 @@ function isolatedRoot(t) {
 }
 
 function check(binary, cwd, adr) {
-  const result = spawnSync(binary, ["check", "--strict", "--adr", adr], {
+  const result = spawnSync(binary, ["check", "--strict", "--adr", adr, "--output", "json"], {
     cwd,
     encoding: "utf8",
     env: { ...process.env, ARCHGATE_BIN: binary, ARCHGATE_TELEMETRY: "0" },
