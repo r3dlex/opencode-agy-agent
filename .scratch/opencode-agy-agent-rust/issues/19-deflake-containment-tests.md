@@ -6,7 +6,7 @@
 
 **Status:** in-progress
 
-**Kind:** bugfix
+**Kind:** behavior
 
 ## Acceptance criteria
 
