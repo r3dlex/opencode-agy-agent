@@ -5,6 +5,7 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import pkg from "../package.json" with { type: "json" }
+import { runtimeContainment } from "./containment.js"
 
 // A separate app-data folder keeps agy's own CLI settings and history out of OpenCode's sessions. The Google
 // sign-in is not in it: every agy process reads the same OS keyring entry, the one `agy` and Antigravity write.
@@ -109,6 +110,19 @@ export class AcpError extends Error {
   }
 }
 
+export async function spawnContained(spawnFn, containment, command, args, stdio) {
+  await containment.waitForTeardowns()
+  const child = spawnFn(command, args, { stdio, windowsHide: true, ...containment.spawnOptions() })
+  try {
+    await containment.contain(child)
+  } catch (error) {
+    void containment.confirmTeardown(child)
+    containment.abandon(child)
+    throw error
+  }
+  return child
+}
+
 export class Agy {
   #child
   #ready
@@ -116,15 +130,29 @@ export class Agy {
   #buffer = ""
   #next = 0
   #pending = new Map()
+  #spawn
+  #containment
   // ACP session ID -> { update(update), permission(params) => optionKind, exit() }
   listeners = new Map()
 
+  constructor({ spawn: spawnFn = spawn, containment = runtimeContainment } = {}) {
+    this.#spawn = spawnFn
+    this.#containment = containment
+  }
+
   start() {
     if (this.#ready) return this.#ready
-    const child = spawn(executable(), ["acp", "--app-data-dir", APP_DATA_DIR], {
-      stdio: ["pipe", "pipe", "pipe"],
-      windowsHide: true,
+    const starting = this.#start()
+    this.#ready = starting
+    starting.catch(() => {
+      if (this.#ready === starting) this.#ready = undefined
+      return this.stop()
     })
+    return starting
+  }
+
+  async #start() {
+    const child = await spawnContained(this.#spawn, this.#containment, executable(), ["acp", "--app-data-dir", APP_DATA_DIR], ["pipe", "pipe", "pipe"])
     this.#child = child
     this.#started = Date.now()
     child.stdout.setEncoding("utf8")
@@ -133,7 +161,7 @@ export class Agy {
     const exited = new Promise((resolve) => child.once("exit", resolve))
     child.once("error", (error) => this.#exit(child, error))
     child.once("exit", (code) => this.#exit(child, new Error(`agy exited with code ${code}`)))
-    this.#ready = Promise.race([
+    return Promise.race([
       this.request("initialize", {
         protocolVersion: 1,
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
@@ -143,8 +171,6 @@ export class Agy {
         throw new Error("Install the Antigravity CLI (agy), then connect Antigravity Agent to sign in")
       }),
     ])
-    this.#ready.catch(() => this.stop())
-    return this.#ready
   }
 
   get running() {
@@ -179,12 +205,17 @@ export class Agy {
   }
 
   stop(reason = "agy was stopped") {
+    const starting = this.#ready
     const child = this.#child
     if (child) this.#exit(child, new Error(reason))
-    child?.kill()
+    if (!child) return Promise.resolve({ confirmed: true })
+    const confirmed = () => this.#containment.confirmTeardown(child)
+    if (!starting) return confirmed()
+    return starting.catch(() => {}).then(confirmed)
   }
 
   #exit(child, error) {
+    void this.#containment.confirmTeardown(child)
     if (this.#child !== child) return
     this.#child = undefined
     this.#ready = undefined
