@@ -4,7 +4,7 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust, 01, 02, 03, 04, 05, 06, 07, 08, 09
 
-**Status:** blocked
+**Status:** in-progress
 
 **Kind:** refactor
 
