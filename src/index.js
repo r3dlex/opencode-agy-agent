@@ -90,7 +90,7 @@ const plugin = {
     // Connecting signs in with Google through agy, which every agy process, `agy` and Antigravity share.
     await ctx.integration.transform((editor) => {
       editor.update(PROVIDER_ID, (integration) => {
-        integration.name = "Antigravity Agent"
+        integration.name = "Antigravity Rust"
       })
       editor.method.update({
         integrationID: PROVIDER_ID,
@@ -99,7 +99,7 @@ const plugin = {
     })
     await ctx.provider.transform((editor) => {
       editor.add({
-        info: { id: PROVIDER_ID, name: "Antigravity Agent", activation: "auto", package: PACKAGE },
+        info: { id: PROVIDER_ID, name: "Antigravity Rust", activation: "auto", package: PACKAGE },
         models: catalog.map(toModel),
       })
     })

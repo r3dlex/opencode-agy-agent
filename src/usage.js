@@ -5,7 +5,7 @@ import { executable, signedInSince, spawnContained } from "./acp.js"
 import { ContainmentError, TeardownError, runtimeContainment } from "./containment.js"
 import { PROVIDER_ID } from "./model.js"
 
-const PROVIDER_NAME = "Antigravity Agent"
+const PROVIDER_NAME = "Antigravity Rust"
 const CACHE_TTL_MS = 60_000
 const FAILURE_CACHE_TTL_MS = 5_000
 const FETCH_TIMEOUT_MS = 12_000

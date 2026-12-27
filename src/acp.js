@@ -59,7 +59,7 @@ export function signedInSince(time, dir = LOG_DIR) {
  */
 /** @param {Pick<AgyProcess, "start" | "stop" | "request">} agy */
 export async function signIn(agy = new Agy(), dir = LOG_DIR, signal = AbortSignal.timeout(5 * 60_000)) {
-  const abort = () => agy.stop("Antigravity sign-in timed out. Try connecting again.")
+  const abort = () => agy.stop("Antigravity Rust sign-in timed out. Try connecting again.")
   signal.throwIfAborted()
   signal.addEventListener("abort", abort, { once: true })
   try {
@@ -71,7 +71,7 @@ export async function signIn(agy = new Agy(), dir = LOG_DIR, signal = AbortSigna
     await agy.request("authenticate", { methodId: "oauth-personal" })
     signal.throwIfAborted()
     if (!signedInSince(started, dir)) {
-      throw new Error("Antigravity sign-in did not complete; finish Google sign-in in the browser and try again")
+      throw new Error("Antigravity Rust sign-in did not complete; finish Google sign-in in the browser and try again")
     }
     fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(path.join(dir, LOGIN_MARKER), "")
@@ -168,7 +168,7 @@ export class Agy {
         clientInfo: { name: "oc-agy-agent", version: pkg.version },
       }),
       exited.then(() => {
-        throw new Error("Install the Antigravity CLI (agy), then connect Antigravity Agent to sign in")
+        throw new Error("Install the Antigravity CLI (agy), then connect Antigravity Rust to sign in")
       }),
     ])
   }

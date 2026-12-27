@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import pkg from "../package.json" with { type: "json" }
 import { setup } from "../src/index.js"
-import { RUNTIME, createAgyAgent } from "../src/model.js"
+import { PROVIDER_ID, RUNTIME, createAgyAgent } from "../src/model.js"
 import { registration } from "../test-support/plugin-fixtures.js"
 
 const MIXED = [
@@ -17,13 +18,28 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
 // One location's plugin instance: what it offers, what it saved, and the events it receives.
 function location(saved) {
   const values = new Map(saved ? [["models", saved]] : [])
-  const state = { values, offered: undefined, reloads: 0, events: [], wake: undefined }
-  const add = (provider) => (state.offered = provider.models.map((model) => model.id))
+  const state = { values, offered: undefined, info: undefined, integration: undefined, reloads: 0, events: [], wake: undefined }
+  const add = (provider) => {
+    state.offered = provider.models.map((model) => model.id)
+    state.info = provider.info
+  }
   let transform
   state.emit = (event) => (state.events.push(event), state.wake?.())
   state.ctx = {
     storage: { get: async (key) => values.get(key), set: async (key, value) => { values.set(key, value) }, remove: async () => {} },
-    integration: { transform: async () => {} },
+    integration: {
+      transform: async (callback) => {
+        callback({
+          update: (id, edit) => {
+            const entry = { name: undefined }
+            edit(entry)
+            state.integration = { id, name: entry.name }
+          },
+          method: { update: () => {} },
+        })
+        return registration()
+      },
+    },
     provider: {
       transform: async (callback) => {
         transform = callback
@@ -112,4 +128,17 @@ test("a model that is not Gemini is refused even when something else names it", 
   for (const id of ["claude-opus-5-5", "claude-sonnet-5-5-high", "gpt-oss-120b-medium", undefined]) {
     assert.throws(() => provider.languageModel(id), /only runs Gemini models/)
   }
+})
+
+test("registration displays Antigravity Rust and keeps the stable provider and package identifiers", async (t) => {
+  runtime(t, async () => [])
+  const here = location([{ id: "gemini-4-neon", name: "Gemini 4 Neon" }])
+  t.after(await setup(here.ctx))
+  assert.equal(here.integration.id, "agy-agent")
+  assert.equal(here.integration.name, "Antigravity Rust")
+  assert.equal(here.info.id, "agy-agent")
+  assert.equal(here.info.name, "Antigravity Rust")
+  assert.match(here.info.package, /^aisdk:/)
+  assert.equal(PROVIDER_ID, "agy-agent")
+  assert.equal(pkg.name, "opencode-agy-agent")
 })

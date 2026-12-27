@@ -216,7 +216,7 @@ export class Sessions {
       const options = await this.#probeModels()
       if (options !== RETRY_MODELS) return options
     }
-    throw new Error("Antigravity sign-in state keeps changing; sign in again with agy")
+    throw new Error("Antigravity Rust sign-in state keeps changing; sign in again with agy")
   }
 
   async #probeModels() {
