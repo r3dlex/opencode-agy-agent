@@ -456,7 +456,8 @@ export class Sessions {
       // OpenCode asks its own permissions when it runs its tools.
       permission: (params) => {
         if (isOwnTool({ ...params, ...params.toolCall }, entry)) return "allow_once"
-        console.error(`opencode-agy-agent: rejected agy tool permission ${JSON.stringify(params).slice(0, 600)}`)
+        const call = params?.toolCall ?? params
+        console.error(`opencode-agy-agent: rejected agy tool permission call=${call?.toolCallId ?? "unknown"}`)
         return "reject_once"
       },
       exit: (error) => {
@@ -482,12 +483,10 @@ export class Sessions {
     const stream = output(request.emit)
     let called = false
     let refusal
-    const account = () => {
-      const name = entry.agy.account
-      return name
-        ? `\n\n(Antigravity account: ${name}. To switch accounts, sign in with another account in Antigravity CLI.)`
+    const account = () =>
+      entry.agy.account
+        ? "\n\n(To switch accounts, sign in with another account in Antigravity CLI.)"
         : ""
-    }
     while (true) {
       const event = await turn.next(called ? QUIET_MS : undefined, request.signal)
       const text = event?.kind === "update" && event.update.sessionUpdate === "agent_message_chunk" &&

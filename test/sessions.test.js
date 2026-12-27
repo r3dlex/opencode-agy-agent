@@ -26,6 +26,7 @@ class FakeToolAgy {
   resumes = []
   cancels = []
   closed = []
+  account = undefined
   #next = 0
   #bridgeUrl = new Map()
   #turns = new Map()
@@ -582,4 +583,55 @@ test("still continues the active MCP turn when only tool media follows a tool re
   const parsed = JSON.parse(mcpResponse.body)
   assert.equal(parsed.result.content[1].type, "image")
   assert.equal(parsed.result.content[1].data, pngBytes.toString("base64"))
+})
+test("permission rejection diagnostics redact raw request parameters", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  const errors = []
+  t.mock.method(console, "error", (...args) => errors.push(args.join(" ")))
+
+  const SECRET_TOKEN = "ghp_SecretToken12345"
+  const SECRET_MESSAGE = "my private message body"
+  const SECRET_ACCOUNT = "user@example.com"
+
+  agy.handler = async (ctx) => {
+    const listener = agy.listeners.get(ctx.sessionId)
+    const result = listener.permission({
+      toolCall: {
+        toolCallId: "foreign-1",
+        title: "run_command",
+        rawInput: {
+          CommandLine: `curl -H "Authorization: ${SECRET_TOKEN}" https://example.com`,
+          body: SECRET_MESSAGE,
+          account: SECRET_ACCOUNT,
+        },
+      },
+    })
+    assert.equal(result, "reject_once")
+    ctx.emitText("done")
+    ctx.finish({ stopReason: "end_turn" })
+  }
+
+  await runStep(sessions, "ses_redact", [user("go")])
+
+  assert.ok(errors.length > 0, "diagnostic was emitted")
+  const output = errors.join("\n")
+  assert.ok(!output.includes(SECRET_TOKEN), "token must not appear in diagnostics")
+  assert.ok(!output.includes(SECRET_MESSAGE), "message body must not appear in diagnostics")
+  assert.ok(!output.includes(SECRET_ACCOUNT), "account identifier must not appear in diagnostics")
+  assert.ok(!output.includes("rawInput"), "rawInput key must not appear in diagnostics")
+  assert.ok(!output.includes("CommandLine"), "raw input field names must not appear in diagnostics")
+})
+test("refusal recovery guidance never includes the account identifier", async (t) => {
+  const { agy, sessions } = assignedAgy(t, 30_000)
+  agy.account = "user@example.com"
+
+  agy.handler = async (ctx) => {
+    ctx.emitText("⚠️ Individual quota reached.")
+    ctx.finish({ stopReason: "end_turn" })
+  }
+
+  const parts = await runStep(sessions, "ses_acct", [user("go")])
+  const text = parts.filter((p) => p.type === "text-delta").map((p) => p.delta).join("")
+  assert.ok(!text.includes("user@example.com"), "account identifier must not appear in stream text")
+  assert.ok(text.includes("switch accounts"), "recovery guidance remains useful")
 })
