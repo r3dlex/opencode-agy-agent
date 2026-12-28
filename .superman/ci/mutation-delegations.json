@@ -1,5 +1,31 @@
 {
   "version": 1,
+  "delegations": [
+    {
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the macos-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the linux-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the macos-arm64 leg delegates to its result for the same commit and lockfile"
+    },
+    {
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "delegatedTo": "linux-x64",
+      "reason": "the Trivy scan (G11) runs on the linux-x64 leg only for this repository; the linux-arm64 leg delegates to its result for the same commit and lockfile"
+    }
+  ],
   "declarations": [
     {
       "gate": "G5",
