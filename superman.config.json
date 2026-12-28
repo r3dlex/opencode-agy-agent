@@ -3,7 +3,7 @@
   "version": 1,
   "forge": {
     "kind": "github",
-    "repo": "r3dlex/opencode-agy-agent",
+    "repo": "r3dlex/opencode-agy-rust-agent",
     "baseBranch": "main",
     "requiredChecks": [
       {
