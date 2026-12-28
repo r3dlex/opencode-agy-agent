@@ -30,6 +30,13 @@
       "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
     },
     {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
+    },
+    {
       "gate": "G5",
       "stage": "ci",
       "leg": "macos-arm64",
@@ -121,6 +128,13 @@
       "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
     },
     {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
+    },
+    {
       "gate": "G5",
       "stage": "ci",
       "leg": "linux-x64",
@@ -210,6 +224,13 @@
       "leg": "linux-arm64",
       "status": "unarmed",
       "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G4",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "post-merge push runs on main have no PR branch kind, so the G4 path policy cannot evaluate a PR kind; the path policy is enforced on every pull_request run"
     },
     {
       "gate": "G5",
