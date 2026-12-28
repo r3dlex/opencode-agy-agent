@@ -170,7 +170,9 @@ test("browser sign-in uses ACP and only signals a connection after agy confirms 
   assert.equal(stopCount, 1)
   agy.request = async (method) => {
     if (method === "authenticate") {
-      fs.writeFileSync(path.join(dir, "acp-login-2.log"), "authenticated successfully as dev@example.com\n")
+      const loginLog = path.join(dir, "acp-login-2.log")
+      fs.writeFileSync(loginLog, "authenticated successfully as dev@example.com\n")
+      fs.utimesSync(loginLog, new Date(Date.now() + 1000), new Date(Date.now() + 1000))
     }
     return {}
   }
