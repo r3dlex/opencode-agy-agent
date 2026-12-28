@@ -140,3 +140,35 @@ ticket 16; their own blockers (human approval of the crabify requirements
 ledger, CARGO_REGISTRY_TOKEN, the release environment, upstream crabify
 tickets 05/06/10, and an Open Work v2 host) are unchanged.
 
+### Ticket 02 residual accepted (owner decision 2026-12-28)
+
+The owner declares the ticket-02 tar residual an ACCEPTED RESIDUAL via the spec flow: no scanner exclusions (structurally forbidden by superman rule SUP-007), no checker changes, and no upstream contact (anomalyco/opencode SECURITY.md bans AI-generated security reports). The human-filed upstream report draft at /private/var/folders/pn/wg77yf4503nb03q5f92gt0xm0000gp/T/opencode/upstream-report-draft.md is referenced, not filed.
+
+Evidence summary: 22 HIGH + 5 moderate findings, all in transitive maintainer tooling. tar@7.5.23 is reached only via @opencode/plugin > @opencode/util > @npmcli/arborist > pacote@21.5.1 / node-gyp@12.4.0. Blast-radius proof: a Node resolve-hook while importing the SDK entry and all plugin src modules recorded ZERO resolutions of tar, pacote, node-gyp or @npmcli/arborist (dormant lazy dynamic imports in @opencode/util's Npm service). Fixed version tar 8.0.2 audits clean. Upstream fix shape: widen @opencode/util's exact pins or move the subtree to a tooling package. The 5 moderate findings are glob@13.0.5, minimatch@10.2.5 and the tar moderate advisory GHSA-p96f-8xj2-g85p.
+
+Distinct vulnerability IDs (trivy VulnerabilityID, deduped from trivy-report.json; all tar/HIGH):
+- CVE-2026-140118
+- CVE-2026-140119
+- CVE-2026-140229
+- CVE-2026-140230
+- CVE-2026-140231
+- CVE-2026-140234
+- CVE-2026-140235
+- CVE-2026-140236
+- CVE-2026-140238
+- CVE-2026-140239
+- CVE-2026-140240
+- CVE-2026-140241
+- CVE-2026-140242
+- CVE-2026-140244
+- CVE-2026-140245
+- CVE-2026-140246
+- CVE-2026-140247
+- CVE-2026-140248
+- CVE-2026-140249
+- CVE-2026-140250
+- CVE-2026-140251
+- CVE-2026-140252
+
+Reversal path: an upstream pin fix (widen @opencode/util's exact pins to accept tar >= 8.0.2, or move the pacote/arborist subtree into a tooling package) or a local override via pnpm-workspace.yaml overrides (pnpm 12 reads overrides from pnpm-workspace.yaml, not package.json).
+
