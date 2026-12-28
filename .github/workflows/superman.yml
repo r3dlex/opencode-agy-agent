@@ -41,11 +41,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache-gates-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-gates-${{ github.run_id }}-${{ github.run_attempt }}
       - run: |
-          NODE_BIN="$(dirname "$(readlink -f "$(command -v node)")")"
-          "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" --cache "$HOME/.npm-cache" pnpm@12.29.0
-          echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
-        if: matrix.platform == 'linux-arm64'
+          expected="$(node -p "require('./superman.lock.json').tools.pnpm")"
+          actual="$(pnpm --version)"
+          if [ "$actual" != "$expected" ]; then
+            echo "pnpm version mismatch: superman.lock.json pins $expected but pnpm --version returned $actual"
+            which pnpm
+            pnpm --version
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
@@ -92,11 +101,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache-nightly-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-nightly-${{ github.run_id }}-${{ github.run_attempt }}
       - run: |
-          NODE_BIN="$(dirname "$(readlink -f "$(command -v node)")")"
-          "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" --cache "$HOME/.npm-cache" pnpm@12.29.0
-          echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
-        if: matrix.platform == 'linux-arm64'
+          expected="$(node -p "require('./superman.lock.json').tools.pnpm")"
+          actual="$(pnpm --version)"
+          if [ "$actual" != "$expected" ]; then
+            echo "pnpm version mismatch: superman.lock.json pins $expected but pnpm --version returned $actual"
+            which pnpm
+            pnpm --version
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
