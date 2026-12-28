@@ -92,7 +92,7 @@ Preserve the current Antigravity feature set while making the provider visibly A
 - Superman initialization is local on spec/opencode-agy-agent-rust. Archgate 0.63.0 change-scopes every check against origin/main; GEN-003 was previously skipped because none of the 58 untracked adoption files matched src/**/*.js or package.json. Native CLI probes now prove activation: an in-scope spawn outside the adapters exits 1 with spawn-funneled at line 2, and a compliant in-scope file exits 0 with total 3 and passed 3. test/architecture-cli.test.mjs preserves both fixtures and fails against a vacuous zero-rule CLI.
 - After npm ci --ignore-scripts, the complete node --test suite passes 51/51 with ARCHGATE_BIN pointing to native Archgate 0.63.0, including three focused rule fixtures and two real-CLI integration tests. Biome lint passes on the new CLI test.
 - tsrs with allowJs and checkJs reports 65 errors, concentrated in session implementation and tests. Biome reports 5 errors, 4 warnings and 12 infos. These remain visible adoption work, not suppressed findings.
-- Local provisioning now uses the valid App key at ~/.config/superman-agent/app.pem (direct /app returned 200 for app 5526100, r3dlex-superman-bot), the dedicated agent gh config, native Archgate verified byte-identical to the reviewed release, matching Deno/Node/pnpm pins, and canonical tool assets plus four verified runtime digests. Remaining doctor/next blockers are the SSH push remote and App installation coverage: the installation covers r3dlex/superman but not r3dlex/opencode-agy-agent. No remote or installation scope was changed.
+- Local provisioning now uses the valid App key at ~/.config/superman-agent/app.pem (direct /app returned 200 for app 5526100, r3dlex-superman-bot), the dedicated agent gh config, native Archgate verified byte-identical to the reviewed release, matching Deno/Node/pnpm pins, and canonical tool assets plus four verified runtime digests. Remaining doctor/next blockers are the SSH push remote and App installation coverage: the installation covers r3dlex/superman but not r3dlex/opencode-agy-rust-agent. No remote or installation scope was changed.
 - Dirty-tree superman gate pre-pr --gate G1 still reports invalid JSON because the gate runs in a tracked-HEAD snapshot that omits the untracked .archgate directory; native Archgate exits 1 with “No .archgate directory found” and empty stdout. The same exact native command in the repo returns valid JSON with total 3 and passed 3. Clean-head proof requires an authorized reviewed commit; the dirty-tree guard was not bypassed. Typecheck, gate metadata, comment baseline and lockfile debt remain in ticket 11.
 - npm audit --omit=dev reports 20 vulnerabilities: 16 moderate, 1 high and 3 critical. Findings include Windows cross-spawn injection through the OpenCode dependency tree and tar extraction containment issues.
 - The ACP wire repro outside the repository returned allow-1 for a foreign tool when only allow options existed and the session requested reject_once. The permanent regression test must start from this red result.
@@ -139,4 +139,36 @@ implementations). Tickets 17 and 18 remain required and are scheduled after
 ticket 16; their own blockers (human approval of the crabify requirements
 ledger, CARGO_REGISTRY_TOKEN, the release environment, upstream crabify
 tickets 05/06/10, and an Open Work v2 host) are unchanged.
+
+### Ticket 02 residual accepted (owner decision 2026-12-28)
+
+The owner declares the ticket-02 tar residual an ACCEPTED RESIDUAL via the spec flow: no scanner exclusions (structurally forbidden by superman rule SUP-007), no checker changes, and no upstream contact (anomalyco/opencode SECURITY.md bans AI-generated security reports). The human-filed upstream report draft at /private/var/folders/pn/wg77yf4503nb03q5f92gt0xm0000gp/T/opencode/upstream-report-draft.md is referenced, not filed.
+
+Evidence summary: 22 HIGH + 5 moderate findings, all in transitive maintainer tooling. tar@7.5.23 is reached only via @opencode/plugin > @opencode/util > @npmcli/arborist > pacote@21.5.1 / node-gyp@12.4.0. Blast-radius proof: a Node resolve-hook while importing the SDK entry and all plugin src modules recorded ZERO resolutions of tar, pacote, node-gyp or @npmcli/arborist (dormant lazy dynamic imports in @opencode/util's Npm service). Fixed version tar 8.0.2 audits clean. Upstream fix shape: widen @opencode/util's exact pins or move the subtree to a tooling package. The 5 moderate findings are glob@13.0.5, minimatch@10.2.5 and the tar moderate advisory GHSA-p96f-8xj2-g85p.
+
+Distinct vulnerability IDs (trivy VulnerabilityID, deduped from trivy-report.json; all tar/HIGH):
+- CVE-2026-140118
+- CVE-2026-140119
+- CVE-2026-140229
+- CVE-2026-140230
+- CVE-2026-140231
+- CVE-2026-140234
+- CVE-2026-140235
+- CVE-2026-140236
+- CVE-2026-140238
+- CVE-2026-140239
+- CVE-2026-140240
+- CVE-2026-140241
+- CVE-2026-140242
+- CVE-2026-140244
+- CVE-2026-140245
+- CVE-2026-140246
+- CVE-2026-140247
+- CVE-2026-140248
+- CVE-2026-140249
+- CVE-2026-140250
+- CVE-2026-140251
+- CVE-2026-140252
+
+Reversal path: an upstream pin fix (widen @opencode/util's exact pins to accept tar >= 8.0.2, or move the pacote/arborist subtree into a tooling package) or a local override via pnpm-workspace.yaml overrides (pnpm 12 reads overrides from pnpm-workspace.yaml, not package.json).
 
