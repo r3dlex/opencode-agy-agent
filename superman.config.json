@@ -3,7 +3,7 @@
   "version": 1,
   "forge": {
     "kind": "github",
-    "repo": "r3dlex/opencode-agy-agent",
+    "repo": "r3dlex/opencode-agy-rust-agent",
     "baseBranch": "main",
     "requiredChecks": [
       {
@@ -41,7 +41,7 @@
           "r3dlex/draw-workspace",
           "r3dlex/legiox-workspace",
           "r3dlex/obra-workspace",
-          "r3dlex/opencode-agy-agent",
+          "r3dlex/opencode-agy-rust-agent",
           "r3dlex/opencode-mistral-vibe-agent",
           "r3dlex/personal-workspace",
           "r3dlex/rea-crabify",
