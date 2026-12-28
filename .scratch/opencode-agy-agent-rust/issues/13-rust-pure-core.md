@@ -4,7 +4,7 @@
 
 **Blocked by:** 12 (merged); 17/18 superseded by owner wave-reorder decision 2026-12-28 (spec.md)
 
-**Status:** blocked
+**Status:** ready-for-agent
 
 **Kind:** refactor
 

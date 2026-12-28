@@ -1,4 +1,4 @@
-# Workflows for r3dlex/opencode-agy-agent
+# Workflows for r3dlex/opencode-agy-rust-agent
 
 ## Authority
 
