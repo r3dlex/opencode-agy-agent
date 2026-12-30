@@ -172,3 +172,36 @@ Distinct vulnerability IDs (trivy VulnerabilityID, deduped from trivy-report.jso
 
 Reversal path: an upstream pin fix (widen @opencode/util's exact pins to accept tar >= 8.0.2, or move the pacote/arborist subtree into a tooling package) or a local override via pnpm-workspace.yaml overrides (pnpm 12 reads overrides from pnpm-workspace.yaml, not package.json).
 
+### Tar 8 override decision (relayed owner decision 2026-12-30 22:01 IST — mechanism scoped by owner ruling 2026-12-30 19:25 CET, see record below)
+
+Record timestamp (UTC): 2026-12-30T16:40:33.196Z. Relay channel: orchestrator. Relayed decision timestamp: 2026-12-30 22:01 IST. Andre's DECISION is recorded only as relayed by the orchestrator; no additional acceptance is recorded for Andre.
+
+Decision text, verbatim:
+
+> "Yes" to overriding tar to >= 8.0.2 via the pnpm overrides (protected /overrides field) to clear the 22 HIGH Trivy findings. Dependency chain: @opencode/plugin -> @opencode/util -> pacote / @npmcli/arborist -> tar 7.5.23. CONDITIONAL on the full test suite and all gates passing with tar 8 (major bump) — prove @opencode/util still works. Do NOT add Trivy ignore or exclusion files (SUP-007). Do it via the proper spec/ticket PR route, record the approval and the residual-risk change in spec.md and docs/agents/provisioning.md, open one PR with independent review. IF TAR 8 BREAKS ANYTHING: STOP and report rather than weakening checks.
+
+The prior prose-only residual acceptance above is historical and is superseded by this override decision for the tar remediation path; its evidence, vulnerability ID list and reversal path are preserved unchanged above.
+
+Mechanism and current evidence: pnpm-workspace.yaml contains overrides: tar: '>=8.0.2'. pnpm 12.29.0 accepted the file without a packages: field (pnpm root resolved to the worktree). pnpm install --ignore-scripts completed with 6 packages downloaded and 238 reused; pnpm why tar reports only tar@8.2.3, still reached through @opencode/plugin@2.6.7 -> @opencode/util@2.6.7 -> @npmcli/arborist@9.4.0 / pacote@21.5.1 -> node-gyp@12.4.0. The baseline gate-mirroring Trivy 0.77.0 scan of the e8ac062 git-archive snapshot exited 1 with 22 HIGH findings, all tar in pnpm-lock.yaml, and 0 CRITICAL findings; log: /Volumes/MacExt/relocated/andresilvaburgstahler/Ws/agy-worktrees/agy-tar8-override-logs/baseline-trivy.json.
+
+Conditional verification result: SUPERSEDED — see the scoped ruling record appended below (owner ruling 2026-12-30 19:25 CET). At the 2026-12-30T16:40:33.196Z load check, uptime reported 1-minute load 40.18 (>= 40), so the after-override Trivy scan, full node --test suite, typecheck, lint, duplication, knip, Archgate, hook-gated commit and @opencode/util import/resolve-hook proofs are deferred. No after count, suite result, gate result or @opencode/util compatibility claim is made. The required condition remains that the full suite and all gates pass with tar 8 and @opencode/util still works; any breakage requires STOP and a report, with no weakened checks or Trivy ignore/exclusion files.
+
+
+### Tar override scoped ruling (relayed owner decision 2026-12-30 19:25 CET)
+
+Record timestamp (UTC): 2026-12-30T18:34:28Z. Relay channel: orchestrator. Relayed decision timestamp: 2026-12-30 19:25 CET. Andre's approval is recorded only as relayed by the orchestrator; no additional acceptance is recorded for Andre. This ruling scopes the override mechanism and supersedes the 22:01 IST global-override decision above; that record is preserved as history.
+
+Decision text, verbatim (relayed):
+
+> "override tar only outside node-gyp and pacote, even if some Trivy findings remain. Scope the pnpm override to tar >= 8.0.2 (no lower than 8.0.2) everywhere except the node-gyp and pacote dependency paths, which keep their tar 7. Use protected-field routing as before. No Trivy ignore or exclusion files (SUP-007). Verify the full test suite, node-gyp streaming header extraction and pacote tarball extraction, then report exactly which Trivy findings remain. Commit and open a PR only if those pass, with the remaining findings recorded in the PR body."
+
+Mechanism: pnpm-workspace.yaml overrides are scoped — tar: '>=8.0.2' globally, with 'node-gyp>tar': '^7.5.4' and 'pacote>tar': '^7.4.3' carve-outs so the node-gyp and pacote dependency paths keep tar 7. Empirical result on this tree: every tar edge in the dependency graph sits under node-gyp or pacote, so no tar >= 8 instance exists anywhere; the carve-out ranges resolve to the latest tar 7.x, bumping the kept instance from 7.5.23 to 7.5.24 (7.5.24 fixes one of the 22 baseline advisories). The lockfile records the overrides block and the 7.5.23 -> 7.5.24 bump; no other dependency changes.
+
+Verification (executed 2026-12-30 ~19:31 local, 1-minute load 7-8, sequential):
+- Full suite node --test --test-concurrency=1 --test-reporter=tap: exit 0, 159 tests / 159 pass / 0 fail.
+- node-gyp streaming header extraction: node-gyp@12.4.0 install downloaded node-v26.15.1-headers.tar.gz from nodejs.org (HTTP 200), verified SHASUMS256.txt, and stream-extracted with tar@7.5.24: exit 0 ("gyp info ok 26.15.1").
+- pacote tarball extraction: pacote@21.5.1 extracted is-number@7.0.0 from the npm registry, resolving tar@7.5.24: exit 0.
+- Remaining Trivy findings (exact G11 argv, Trivy 0.77.0, rsync snapshot of this tree excluding .git/node_modules/.superman-ci): 21 HIGH, all on tar@7.5.24 (the node-gyp/pacote-path instance); the full ID list is generated into the PR body from the scan JSON. No Trivy ignore or exclusion files exist anywhere (SUP-007 honored).
+- Gates (tsrs, biome ci, jscpd, knip, archgate base + full inventory): results recorded in the PR body evidence section.
+
+Remaining risk: all 21 remaining HIGH findings sit on the tar@7.5.24 instance required through pacote@21.5.1 (declared tar ^7.4.3; no pacote release accepts tar >= 8 per the 2026-12-30 registry check, recorded in agy-worktrees/tar8-registry-check-2026-12-30.md). Clearing them requires an upstream pacote release accepting tar >= 8, or an @opencode/util release that stops pinning the pacote/node-gyp toolchain. The G11 gate therefore remains red on these 21 findings; this record does not waive it.

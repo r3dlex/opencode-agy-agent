@@ -1,0 +1,4 @@
+overrides:
+  tar: '>=8.0.2'
+  'node-gyp>tar': '^7.5.4'
+  'pacote>tar': '^7.4.3'
