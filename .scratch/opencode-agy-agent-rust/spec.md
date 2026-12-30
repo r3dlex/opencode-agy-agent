@@ -172,3 +172,16 @@ Distinct vulnerability IDs (trivy VulnerabilityID, deduped from trivy-report.jso
 
 Reversal path: an upstream pin fix (widen @opencode/util's exact pins to accept tar >= 8.0.2, or move the pacote/arborist subtree into a tooling package) or a local override via pnpm-workspace.yaml overrides (pnpm 12 reads overrides from pnpm-workspace.yaml, not package.json).
 
+### Owner decisions 2026-12-30 22:04 IST (relayed via orchestrator)
+
+Record timestamp (UTC): 2026-12-30T17:28:12Z. Relay channel: orchestrator. Relayed decision timestamp: 2026-12-30 22:04 IST. Andre's approval is recorded only as relayed by the orchestrator; no additional acceptance is recorded for Andre.
+
+Decision text, verbatim:
+
+> (1) Vendored skills: "replace the bundled content". Replace the vendored or bundled skills instead of patching their failing verification. Propose the replacement source in the PR, then do it through the proper spec PR route. (2) Crate name for the Rust core, tickets 13–18: "opencode-agy". Record both in the spec via a spec PR, then proceed with ticket 13 and its dependents.
+
+Application:
+
+- Rust core crate name: opencode-agy for tickets 13-18. The crate itself lives in r3dlex/rea-crabify under its own governance; the crabify-side application (Cargo.toml package name and crabify spec/ticket records) rides crabify's own spec PR per its AGENTS.md. This section is the agy-side naming decision and removes the naming-approval external blocker that PR #28's body listed for the Rust core.
+- Vendored skills: replace the bundled content rather than patching the failing skills verify gate. The replacement source is proposed in the replacement PR itself; the replacement rides a chore/skills-* branch because skills/** is outside the spec and ticket path sets (docs/agents/provisioning.md, "skills verify" row). This spec PR records the decision only and changes no skills content, pins, or config.
+
