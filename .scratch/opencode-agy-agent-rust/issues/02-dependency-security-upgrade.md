@@ -4,7 +4,9 @@
 
 **Blocked by:** none
 
-**Status:** in-progress
+**Status:** blocked
+
+Status explanation: upgrade landed on main via PR #14 (3f7e7cd, cross-spawn critical cleared) and the owner accepted the tar residual via spec flow (PR #24, spec.md ticket-02 residual record); the remaining advisory-gate AC stays blocked by the G11 Trivy 22-HIGH residual, whose machine-readable acceptance is parked for the owner (ticket 11 policy inventory deferred; G11 runs locally on linux-x64 by design)
 
 **Kind:** behavior
 

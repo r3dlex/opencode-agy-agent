@@ -4,7 +4,9 @@
 
 **Blocked by:** 08
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #12 (merge 49d7669, fix 5378134, containment before the first protocol byte); AC coverage on main e8ac062 per the 2026-12-30 reconciliation
 
 **Kind:** behavior
 

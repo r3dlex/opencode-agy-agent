@@ -4,7 +4,9 @@
 
 **Blocked by:** 07
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #11 (merge 39702c8, fix 6d4633d, runtime-generation drain); AC coverage on main e8ac062 per the 2026-12-30 reconciliation
 
 **Kind:** behavior
 

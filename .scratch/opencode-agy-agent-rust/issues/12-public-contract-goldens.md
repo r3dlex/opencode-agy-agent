@@ -4,7 +4,9 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust, 01, 02, 03, 04, 05, 06, 07, 08, 09
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #15 (merge 48d20c6; golden commits 1e078d7, d6327a4, 80fcdad); AC coverage verified on main e8ac062 in the 2026-12-30 reconciliation (all ten golden coverage areas present by test name, goldens pass in the full suite, no test file ever deleted)
 
 **Kind:** refactor
 

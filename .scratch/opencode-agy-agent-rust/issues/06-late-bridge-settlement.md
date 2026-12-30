@@ -4,7 +4,9 @@
 
 **Blocked by:** 05
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #9 (merge caa6eb0, fix e7f5e09, bounded late bridge settlement); AC coverage on main e8ac062 per the 2026-12-30 reconciliation
 
 **Kind:** behavior
 

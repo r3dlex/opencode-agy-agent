@@ -4,7 +4,9 @@
 
 **Blocked by:** none
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #3 (merge 2997290, fix 4f675d2, fail-closed ACP permission selection); AC coverage on main e8ac062 per the 2026-12-30 reconciliation (merge evidence in main history; main CI G2 green except the ticket-20 sign-in flake)
 
 **Kind:** behavior
 

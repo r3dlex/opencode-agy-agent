@@ -4,7 +4,9 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust
 
-**Status:** in-progress
+**Status:** blocked
+
+Status explanation: partial implementation on main (PRs #2/#7/#16/#17, incl. 6e23368 G2/G3 fixes and package-lock.json removal); open ACs parked for owner decisions: AC6 (G1-G13 all green — skills verify, G11 chain, Trivy residual), AC9 (doctor/pre-pr clean head — owner-decision red, Mac mini provisioning), AC3 (seven planned rules deferred by spec.md line 122). Owner decision pending
 
 **Kind:** refactor
 

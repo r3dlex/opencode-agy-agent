@@ -4,7 +4,9 @@
 
 **Blocked by:** 03
 
-**Status:** in-progress
+**Status:** blocked
+
+Status explanation: implementation merged on main via PR #6 (merge 0e49588, fix 2c3fca9, redaction at write seams), but the ticket-04 ruling is parked for the owner; set to blocked so no agent records an acceptance. Owner decision pending
 
 **Kind:** behavior
 

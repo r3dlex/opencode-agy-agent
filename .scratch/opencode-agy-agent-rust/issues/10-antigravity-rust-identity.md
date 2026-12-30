@@ -4,7 +4,9 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust
 
-**Status:** in-progress
+**Status:** blocked
+
+Status explanation: implementation merged on main via PR #13 (merge 9c1439e, fix b211bc5, Antigravity Rust display name with stable provider/package identifiers); AC4 (coexistence evidence) is an owner opt-in per spec.md lines 42 and 68 and remains parked — set to blocked so no agent records an acceptance. Owner decision pending
 
 **Kind:** behavior
 

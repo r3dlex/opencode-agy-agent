@@ -4,7 +4,9 @@
 
 **Blocked by:** 01
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #4 (merge edbadb2, fix 02a92e3, own-tool identity and bounded own-call bookkeeping); AC coverage on main e8ac062 per the 2026-12-30 reconciliation
 
 **Kind:** behavior
 

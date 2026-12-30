@@ -4,7 +4,9 @@
 
 **Blocked by:** 06
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #10 (merge 9ea04dd, fix 49e6376, bounded refusal and recovery); AC coverage on main e8ac062 per the 2026-12-30 reconciliation
 
 **Kind:** behavior
 

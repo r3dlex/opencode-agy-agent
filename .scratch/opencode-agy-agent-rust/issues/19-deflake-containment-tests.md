@@ -4,7 +4,9 @@
 
 **Blocked by:** none
 
-**Status:** in-progress
+**Status:** resolved
+
+Status explanation: implementation merged on main via PR #19 (merge a00e146, fix 16287a6, real-process containment deflake); AC coverage verified on main e8ac062 in the 2026-12-30 reconciliation (named containment tests 21/21; 5 consecutive loaded full-suite rounds each 159/159, logs t19-verify-20261230/)
 
 **Kind:** behavior
 
