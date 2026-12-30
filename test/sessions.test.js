@@ -796,3 +796,49 @@ test("a refusal split across text chunks restarts instead of saving a poisoned c
   assert.equal(text, "fresh answer")
   assert.equal(agy.prompts.length, 2)
 })
+
+test("an interrupt immediately followed by another turn cannot create two consumers for one turn", async (t) => {
+  const abort = new AbortController()
+  const { agy, sessions } = injectedAgy(t, (ctx, index) => {
+    if (index === 1) {
+      ctx.emitText("first turn text")
+      return
+    }
+    ctx.emitText("second turn answer")
+    ctx.finish({ stopReason: "end_turn" })
+  })
+  const parts1 = []
+  const run1 = sessions.run({
+    sessionID: "ses_interrupt",
+    directory: "/repo",
+    model: "gemini-4-neon",
+    prompt: [user("first instruction")],
+    tools: [],
+    signal: abort.signal,
+    emit: (part) => parts1.push(part),
+  })
+  for (let attempt = 0; attempt < 200 && !parts1.some((part) => part.type === "text-delta"); attempt++) await wait(5)
+  assert.ok(parts1.some((part) => part.type === "text-delta"), "first turn streamed before the interrupt")
+  abort.abort()
+  const parts2 = []
+  const run2 = sessions.run({
+    sessionID: "ses_interrupt",
+    directory: "/repo",
+    model: "gemini-4-neon",
+    prompt: [user("first instruction"), user("second instruction")],
+    tools: [],
+    emit: (part) => parts2.push(part),
+  })
+  const outcome = await Promise.race([
+    Promise.all([run1, run2]).then(() => "settled"),
+    wait(5000).then(() => "timeout"),
+  ])
+  assert.equal(outcome, "settled", "both runs settle; two consumers on one turn would hang")
+  const text1 = parts1.filter((part) => part.type === "text-delta").map((part) => part.delta).join("")
+  const text2 = parts2.filter((part) => part.type === "text-delta").map((part) => part.delta).join("")
+  assert.equal(text1, "first turn text")
+  assert.equal(text2, "second turn answer")
+  assert.deepEqual(agy.cancels, ["agy-1"])
+  assert.equal(agy.prompts.length, 2)
+  assert.equal(agy.prompts[1].text, "second instruction")
+})
