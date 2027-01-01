@@ -205,7 +205,7 @@
       "enabled": false
     },
     "mutation": {
-      "enabled": false,
+      "enabled": true,
       "engines": [
         {
           "language": "ts",
