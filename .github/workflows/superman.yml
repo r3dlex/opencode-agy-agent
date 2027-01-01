@@ -132,6 +132,7 @@ jobs:
           DENO_NO_UPDATE_CHECK=1
           DENO_NO_PACKAGE_JSON=1
           export DENO_NO_UPDATE_CHECK DENO_NO_PACKAGE_JSON
+          unset SUPERMAN_APP_KEY_PATH
           exec "${SUPERMAN_DENO_BIN:?}" run --no-prompt --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-run --allow-net=api.github.com "${SUPERMAN_SOURCE_DIR:?}/src/main.ts" "$@"
           WRAPPER
           chmod +x "$bin/superman"
@@ -279,6 +280,7 @@ jobs:
           DENO_NO_UPDATE_CHECK=1
           DENO_NO_PACKAGE_JSON=1
           export DENO_NO_UPDATE_CHECK DENO_NO_PACKAGE_JSON
+          unset SUPERMAN_APP_KEY_PATH
           exec "${SUPERMAN_DENO_BIN:?}" run --no-prompt --no-config --no-lock --no-npm --no-remote --allow-read --allow-write --allow-env --allow-run --allow-net=api.github.com "${SUPERMAN_SOURCE_DIR:?}/src/main.ts" "$@"
           WRAPPER
           chmod +x "$bin/superman"
