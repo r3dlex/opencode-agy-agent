@@ -243,8 +243,9 @@ test("signIn ignores a login log whose mtime predates the sign-in", async (t) =>
     assert.equal(method, "authenticate")
     return {}
   }
+  const before = Date.now()
   await assert.rejects(signIn(agy, dir), /did not complete/)
-  assert.equal(signedInSince(Date.now(), dir), false)
+  assert.equal(signedInSince(before, dir), false)
   assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
 })
 
