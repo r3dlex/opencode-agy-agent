@@ -114,8 +114,8 @@ jobs:
           NODE
       - name: Install pinned Superman runtime
         env:
-          SUPERMAN_SOURCE_SHA: b02cc699d0b970e07df44511600cbca44666b039
-          SUPERMAN_SOURCE_SHA256: 24254251fcc5a59ba65fef7b72d3d333547ce850f0962a259c993c96d60c6596
+          SUPERMAN_SOURCE_SHA: d9f3638b8388034da9ddb551629b8bbb7c694640
+          SUPERMAN_SOURCE_SHA256: 42dd10065549b2ad7fa53968c2320859bc818e825dcfe1792b29252c7234729b
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/superman-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
@@ -262,8 +262,8 @@ jobs:
           NODE
       - name: Install pinned Superman runtime
         env:
-          SUPERMAN_SOURCE_SHA: b02cc699d0b970e07df44511600cbca44666b039
-          SUPERMAN_SOURCE_SHA256: 24254251fcc5a59ba65fef7b72d3d333547ce850f0962a259c993c96d60c6596
+          SUPERMAN_SOURCE_SHA: d9f3638b8388034da9ddb551629b8bbb7c694640
+          SUPERMAN_SOURCE_SHA256: 42dd10065549b2ad7fa53968c2320859bc818e825dcfe1792b29252c7234729b
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/superman-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
