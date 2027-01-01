@@ -143,6 +143,41 @@ jobs:
           "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" --cache "$HOME/.npm-cache" pnpm@12.29.0
           echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
         if: matrix.platform == 'linux-arm64'
+      - name: Install reviewed native Archgate binary (checksum-locked)
+        if: matrix.platform == 'linux-arm64'
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.platform }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const platform = `${process.platform}-${process.arch}`;
+          if (platform !== process.env.EXPECTED_PLATFORM) throw new Error(`Wrong runner platform: ${platform}`);
+          if (!process.env.RUNNER_TEMP || !process.env.GITHUB_RUN_ID || !process.env.GITHUB_RUN_ATTEMPT) throw new Error('Missing RUNNER_TEMP, GITHUB_RUN_ID, or GITHUB_RUN_ATTEMPT');
+          const assets = JSON.parse(readFileSync('.superman/ci/tool-assets.json', 'utf8'));
+          const asset = assets.archgate[platform];
+          if (!asset) throw new Error(`Gate 1 blocked: reviewed, published archgate ${platform} asset/checksum is missing`);
+          if (!/^[a-f0-9]{64}$/.test(asset.sha256) || !asset.url.startsWith('https://github.com/')) throw new Error('Invalid tool asset identity');
+          const response = await fetch(asset.url);
+          if (!response.ok) throw new Error(`Asset download failed: ${response.status}`);
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw new Error('archgate archive checksum mismatch');
+          const directory = join(process.env.RUNNER_TEMP, `archgate-bootstrap-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`);
+          mkdirSync(directory, { recursive: true });
+          const archive = join(directory, 'asset.tar.gz');
+          writeFileSync(archive, bytes);
+          execFileSync('tar', ['-xzf', archive, '-C', directory], { shell: false });
+          const binary = join(directory, 'archgate');
+          if (asset.binarySha256) {
+            const digest = createHash('sha256').update(readFileSync(binary)).digest('hex');
+            if (digest !== asset.binarySha256) throw new Error(`archgate executable checksum mismatch: ${digest}`);
+          }
+          console.log(execFileSync(binary, ['--version'], { encoding: 'utf8', shell: false }));
+          appendFileSync(process.env.GITHUB_ENV, `ARCHGATE_BIN=${binary}\n`);
+          appendFileSync(process.env.GITHUB_PATH, `${directory}\n`);
+          NODE
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor
@@ -291,6 +326,41 @@ jobs:
           "$NODE_BIN/npm" install -g --prefix "$HOME/.npm-global" --cache "$HOME/.npm-cache" pnpm@12.29.0
           echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
         if: matrix.platform == 'linux-arm64'
+      - name: Install reviewed native Archgate binary (checksum-locked)
+        if: matrix.platform == 'linux-arm64'
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.platform }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const platform = `${process.platform}-${process.arch}`;
+          if (platform !== process.env.EXPECTED_PLATFORM) throw new Error(`Wrong runner platform: ${platform}`);
+          if (!process.env.RUNNER_TEMP || !process.env.GITHUB_RUN_ID || !process.env.GITHUB_RUN_ATTEMPT) throw new Error('Missing RUNNER_TEMP, GITHUB_RUN_ID, or GITHUB_RUN_ATTEMPT');
+          const assets = JSON.parse(readFileSync('.superman/ci/tool-assets.json', 'utf8'));
+          const asset = assets.archgate[platform];
+          if (!asset) throw new Error(`Gate 1 blocked: reviewed, published archgate ${platform} asset/checksum is missing`);
+          if (!/^[a-f0-9]{64}$/.test(asset.sha256) || !asset.url.startsWith('https://github.com/')) throw new Error('Invalid tool asset identity');
+          const response = await fetch(asset.url);
+          if (!response.ok) throw new Error(`Asset download failed: ${response.status}`);
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw new Error('archgate archive checksum mismatch');
+          const directory = join(process.env.RUNNER_TEMP, `archgate-bootstrap-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`);
+          mkdirSync(directory, { recursive: true });
+          const archive = join(directory, 'asset.tar.gz');
+          writeFileSync(archive, bytes);
+          execFileSync('tar', ['-xzf', archive, '-C', directory], { shell: false });
+          const binary = join(directory, 'archgate');
+          if (asset.binarySha256) {
+            const digest = createHash('sha256').update(readFileSync(binary)).digest('hex');
+            if (digest !== asset.binarySha256) throw new Error(`archgate executable checksum mismatch: ${digest}`);
+          }
+          console.log(execFileSync(binary, ['--version'], { encoding: 'utf8', shell: false }));
+          appendFileSync(process.env.GITHUB_ENV, `ARCHGATE_BIN=${binary}\n`);
+          appendFileSync(process.env.GITHUB_PATH, `${directory}\n`);
+          NODE
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - run: exec superman doctor

@@ -294,6 +294,132 @@
       "leg": "linux-arm64",
       "status": "unarmed",
       "reason": "wiki gate G12 is unarmed; gates.wiki is not enabled in superman.config.json (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G3",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "gates.knip.enabled is false in superman.config.json; knip is not activated for this JavaScript repository (ticket 11 deferral record)"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "pre-pr",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "ci",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "macos-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "linux-x64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
+    },
+    {
+      "gate": "G6",
+      "stage": "nightly",
+      "leg": "linux-arm64",
+      "status": "n/a",
+      "reason": "mutation testing is not activated for this JavaScript repository; the node:test suite is the behavior gate, and mutation engines activate with the Rust tickets through their own engine declarations (ticket 11 spec-flow decision)"
     }
   ]
 }
