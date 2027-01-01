@@ -231,6 +231,23 @@ test("signIn writes the marker only after the log confirms success", async (t) =
   assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
 })
 
+test("signIn ignores a login log whose mtime predates the sign-in", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-stale-login-"))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const staleLog = path.join(dir, "acp-login-0.log")
+  fs.writeFileSync(staleLog, "authenticated successfully as dev@example.com\n")
+  const old = new Date(Date.now() - 60_000)
+  fs.utimesSync(staleLog, old, old)
+  const agy = new FakeAgy(0)
+  agy.request = async (method) => {
+    assert.equal(method, "authenticate")
+    return {}
+  }
+  await assert.rejects(signIn(agy, dir), /did not complete/)
+  assert.equal(signedInSince(Date.now(), dir), false)
+  assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
+})
+
 test("an accepted turn is not replayed on a fresh process", async () => {
   const agy = new FakeAgy(0)
   assert.equal(await run(agy), "hello")
