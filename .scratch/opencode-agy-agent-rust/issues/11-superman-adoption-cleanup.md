@@ -4,7 +4,9 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust
 
-**Status:** in-progress
+**Status:** ready-for-agent
+
+Status explanation: André approved "Approve all and pick up" on 2 Jan 2027 (06:17 Berlin, relayed from his chat message). Ready for agent for the remaining adoption-cleanup work. The spec/opencode-agy-agent-rust dependency is retained and was merged in PR #1; no owner-decision hold remains in Blocked by. André's pickup decision assigns advancement of existing PR #40 (which includes #41), with related coverage in #34/#35/#38, rather than a new ticket branch or duplicate claim while those PRs remain open. The approved recommendation for AC3 is to keep the seven planned rules explicitly deferred by spec.md line 122, with no coverage claim beyond evaluated rules. Existing gate declarations and the package-manager ADR remain unchanged; this edit approves no new n/a, suppression, ignore/exclusion file, or gate weakening. Genuine technical work and external provisioning remain, including missing fixtures, clean-head doctor/pre-pr, skills/G11 outcomes, and Mac mini provisioning; failures must be recorded rather than bypassed. No acceptance box is checked by this status update.
 
 **Kind:** refactor
 

@@ -2,7 +2,7 @@
 
 **What to build:** Crabify captures the AGI plugin's JavaScript behavior and produces an approved conversion ledger and per-unit parity receipts before Rust implementation slices proceed.
 
-**Blocked by:** spec/opencode-agy-agent-rust, 12
+**Blocked by:** spec/opencode-agy-agent-rust, 12, 16
 
 **Status:** blocked
 

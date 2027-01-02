@@ -4,7 +4,9 @@
 
 **Blocked by:** 03
 
-**Status:** in-progress
+**Status:** ready-for-agent
+
+Status explanation: André approved "Approve all and pick up" on 2 Jan 2027 (06:17 Berlin, relayed from his chat message). This 06:17 approval is the governing owner decision for this status. Ready for agent for the outstanding redaction acceptance evidence. Ticket 03 is reported resolved in this PR; the genuine technical dependency remains in Blocked by and no owner-decision hold is added. AFK scope is strictly the four acceptance criteria below at their existing public diagnostic seams, with results recorded and no acceptance box checked by status alone. Implementation from PR #6 remains on main.
 
 **Kind:** behavior
 
