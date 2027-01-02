@@ -170,7 +170,9 @@ test("browser sign-in uses ACP and only signals a connection after agy confirms 
   assert.equal(stopCount, 1)
   agy.request = async (method) => {
     if (method === "authenticate") {
-      fs.writeFileSync(path.join(dir, "acp-login-2.log"), "authenticated successfully as dev@example.com\n")
+      const loginLog = path.join(dir, "acp-login-2.log")
+      fs.writeFileSync(loginLog, "authenticated successfully as dev@example.com\n")
+      fs.utimesSync(loginLog, new Date(Date.now() + 5000), new Date(Date.now() + 5000))
     }
     return {}
   }
@@ -226,6 +228,24 @@ test("signIn writes the marker only after the log confirms success", async (t) =
   const agy = new FakeAgy(0)
   agy.request = async () => ({})
   await assert.rejects(signIn(agy, dir), /did not complete/)
+  assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
+})
+
+test("signIn ignores a login log whose mtime predates the sign-in", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-stale-login-"))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const staleLog = path.join(dir, "acp-login-0.log")
+  fs.writeFileSync(staleLog, "authenticated successfully as dev@example.com\n")
+  const old = new Date(Date.now() - 60_000)
+  fs.utimesSync(staleLog, old, old)
+  const agy = new FakeAgy(0)
+  agy.request = async (method) => {
+    assert.equal(method, "authenticate")
+    return {}
+  }
+  const before = Date.now()
+  await assert.rejects(signIn(agy, dir), /did not complete/)
+  assert.equal(signedInSince(before, dir), false)
   assert.equal(fs.existsSync(path.join(dir, LOGIN_MARKER)), false)
 })
 

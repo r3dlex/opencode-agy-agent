@@ -24,6 +24,7 @@ test("golden package: shipped source files and export targets", () => {
     "login.js",
     "model.js",
     "sessions.js",
+    "usage-pure.js",
     "usage.js",
   ])
   for (const target of Object.values(pkg.exports)) {
