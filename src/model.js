@@ -28,7 +28,7 @@ class AgyAgentModel {
     this.modelId = modelId
     const thought = options.thoughtLevel
     if (thought !== undefined && !THOUGHT_LEVELS.includes(thought))
-      throw new Error(`Antigravity thought level must be one of ${THOUGHT_LEVELS.join(", ")}`)
+      throw new Error(`Antigravity Rust thought level must be one of ${THOUGHT_LEVELS.join(", ")}`)
     this.thought = thought
   }
 

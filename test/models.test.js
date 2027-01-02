@@ -130,6 +130,14 @@ test("a model that is not Gemini is refused even when something else names it", 
   }
 })
 
+test("invalid thought levels name Antigravity Rust in provider validation errors", () => {
+  const provider = createAgyAgent({ thoughtLevel: "maximum" })
+  assert.throws(
+    () => provider.languageModel("gemini-4-neon-high"),
+    /Antigravity Rust thought level must be one of low, medium, high, xhigh/,
+  )
+})
+
 test("registration displays Antigravity Rust and keeps the stable provider and package identifiers", async (t) => {
   runtime(t, async () => [])
   const here = location([{ id: "gemini-4-neon", name: "Gemini 4 Neon" }])
