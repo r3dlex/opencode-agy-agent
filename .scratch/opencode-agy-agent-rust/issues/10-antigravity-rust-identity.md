@@ -4,7 +4,7 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust
 
-**Status:** in-progress
+**Status:** ready-for-agent
 
 **Kind:** behavior
 
