@@ -140,6 +140,28 @@ ticket 16; their own blockers (human approval of the crabify requirements
 ledger, CARGO_REGISTRY_TOKEN, the release environment, upstream crabify
 tickets 05/06/10, and an Open Work v2 host) are unchanged.
 
+### Ticket 13 preparatory-slice decision (owner, 2 January 2027 09:19 Berlin)
+
+The owner answered "Take your recommendations here" for PR #28 and approved the
+narrow recommendation recorded here. PR #28 may prepare an API-preserving
+JavaScript slice that moves the host-free usage-parsing functions from
+`src/usage.js` into `src/usage-pure.js`, keeps the existing `src/usage.js`
+facade exports and import sites unchanged, and adds only that module to the
+ticket-12 frozen package-contents listing. This is a frozen tarball/listing
+change, not a new `package.json` exports entry.
+
+This decision does not authorize host-facade imports, credential or message
+body storage, a Rust implementation or parity claim, cargo completion, or any
+other package-seam change. Ticket 13 is not complete: this amendment changes no
+tracker Status or acceptance box. PR #28 remains draft while this amendment and
+its exact-head reviews are pending; all four acceptance criteria remain
+unchecked until the Rust core and its contract evidence land. The historical G9
+replay failures remain an open blocker; the CI reproduction evidence and local
+non-reproduction are recorded on PR #28, not converted into a replay ruling.
+This amendment does not rewrite history, change replay policy, or waive G9, and
+it is not an owner ruling on historical replay. G11 remains delegated to
+Superman #333 and agy #34/#40/#41 without a per-PR waiver.
+
 ### Ticket 02 residual accepted (owner decision 2026-12-28)
 
 The owner declares the ticket-02 tar residual an ACCEPTED RESIDUAL via the spec flow: no scanner exclusions (structurally forbidden by superman rule SUP-007), no checker changes, and no upstream contact (anomalyco/opencode SECURITY.md bans AI-generated security reports). The human-filed upstream report draft at /private/var/folders/pn/wg77yf4503nb03q5f92gt0xm0000gp/T/opencode/upstream-report-draft.md is referenced, not filed.
