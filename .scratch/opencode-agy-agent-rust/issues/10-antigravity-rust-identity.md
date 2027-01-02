@@ -4,9 +4,9 @@
 
 **Blocked by:** spec/opencode-agy-agent-rust
 
-**Status:** blocked
+**Status:** ready-for-agent
 
-Status explanation: implementation merged on main via PR #13 (merge 9c1439e, fix b211bc5, Antigravity Rust display name with stable provider/package identifiers); AC4 (coexistence evidence) is an owner opt-in per spec.md lines 42 and 68 and remains parked — set to blocked so no agent records an acceptance. Owner decision pending
+Status explanation: André approved "Approve all and pick up" on 2 Jan 2027 (06:17 Berlin, relayed from his chat message). Ready for agent only for deterministic AC1-AC3 identity acceptance evidence; AC4 is outside AFK scope unless André separately opts in. The spec/opencode-agy-agent-rust dependency is retained and was merged in PR #1; no owner-decision hold remains in Blocked by. AC4 coexistence evidence remains conditional "when available" and opt-in per spec.md; André's general approval does not determine whether to opt in now, so that specific choice remains undecided for André. No coexistence or host-compatibility claim is made, no AC4 work is authorized without that separate opt-in, and no other provider repository may be edited. Implementation from PR #13 remains on main, and no acceptance box is checked by this status update.
 
 **Kind:** behavior
 

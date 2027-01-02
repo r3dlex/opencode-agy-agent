@@ -6,7 +6,7 @@
 
 **Status:** blocked
 
-Status explanation: filed via PR #29 (afae448); fix in open PR #30 (head 9fda2a2) with self-hosted linux-x64 verification 2026-12-30 (fixed head 10/10 account runs + 5/5 full suites green; unfixed main control reproduced the flake 1/3; evidence recorded on the local status-sweep branch commit ecce0ca); remaining step is the owner merge of PR #30, with CI legs also blocked by parked G9/G11. Owner merge action pending
+Status explanation: filed via PR #29 (afae448); fix in open PR #30 (live head d3325a64ccbff34dd8f1c50830a7d50bb66cfacf). Historical self-hosted linux-x64 verification at head 9fda2a2 2026-12-30 (fixed head 10/10 account runs + 5/5 full suites green; unfixed main control reproduced the flake 1/3; evidence recorded on the local status-sweep branch commit ecce0ca) is not proof for the live head. Separate local evidence at d3325a6 is recorded in PR #30 comment 8298703448 (five 160/160 full-suite runs plus targeted static checks) and is not independent gate proof; Superman pre-commit was unavailable in that fallback session and CI remains provisioning-blocked. Remaining step is the owner merge of PR #30, with CI legs also blocked by parked G9/G11. Owner merge action pending
 
 **Kind:** behavior
 

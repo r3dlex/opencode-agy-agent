@@ -4,9 +4,9 @@
 
 **Blocked by:** 03
 
-**Status:** blocked
+**Status:** ready-for-agent
 
-Status explanation: implementation merged on main via PR #6 (merge 0e49588, fix 2c3fca9, redaction at write seams), but the ticket-04 ruling is parked for the owner; set to blocked so no agent records an acceptance. Owner decision pending
+Status explanation: André approved "Approve all and pick up" on 2 Jan 2027 (06:17 Berlin, relayed from his chat message). Ready for agent for the outstanding redaction acceptance evidence. Ticket 03 is reported resolved in this PR; the genuine technical dependency remains in Blocked by and no owner-decision hold is added. The specific ticket-04 ruling referenced by the old explanation is not identified in the ticket, spec, or PR #6 and has no recorded recommendation; that choice remains undecided for André and is not guessed here. André's decision nevertheless marks the ticket ready; AFK scope is strictly the four acceptance criteria below at their existing public diagnostic seams, with results recorded and no acceptance box checked by status alone. The unidentified ruling and every policy alternative remain outside that scope and are not decided by this edit. Implementation from PR #6 remains on main.
 
 **Kind:** behavior
 
